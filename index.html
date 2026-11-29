@@ -3,24 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QuantFutbol V3 — Dixon-Coles &amp; Steam</title>
-
-  <!-- Fuentes opcionales (si no hay conexión, cae limpiamente a fuentes de sistema) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>QuantFutbol V4 — Dixon-Coles, Steam &amp; Auto-Calibración</title>
 
   <style>
     /* =========================================================================
-       DESIGN TOKENS — DARK QUANT TERMINAL
+       DESIGN TOKENS — QUANTFUTBOL V4 DARK TERMINAL (ZERO EXTERNAL DEPENDENCIES)
        ========================================================================= */
     :root {
-      --bg-base: #070b14;
-      --bg-card: #0f172a;
-      --bg-elevated: #141e33;
-      --bg-input: #090f1d;
-      --border: #1e293b;
-      --border-strong: #334155;
+      --bg-base: #090e1a;
+      --bg-card: #111827;
+      --bg-elevated: #162033;
+      --bg-input: #0b1220;
+      --border: #1f2d45;
+      --border-strong: #2d4060;
 
       --text-primary: #f1f5f9;
       --text-secondary: #94a3b8;
@@ -28,31 +23,29 @@
 
       --emerald: #10b981;
       --emerald-soft: rgba(16, 185, 129, 0.14);
-      --emerald-border: rgba(16, 185, 129, 0.35);
+      --emerald-border: rgba(16, 185, 129, 0.36);
 
       --amber: #f59e0b;
       --amber-soft: rgba(245, 158, 11, 0.14);
       --amber-border: rgba(245, 158, 11, 0.38);
 
-      --steam: #f97316;
-      --steam-soft: rgba(249, 115, 22, 0.15);
-      --steam-border: rgba(249, 115, 22, 0.42);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.14);
+      --cyan-border: rgba(56, 189, 248, 0.36);
 
-      --danger: #ef4444;
-      --danger-soft: rgba(239, 68, 68, 0.14);
-      --danger-border: rgba(239, 68, 68, 0.35);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --red-border: rgba(239, 68, 68, 0.36);
 
-      --sky: #38bdf8;
-      --sky-soft: rgba(56, 189, 248, 0.13);
-      --sky-border: rgba(56, 189, 248, 0.35);
+      --purple: #a78bfa;
 
-      --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
       --radius-sm: 8px;
       --radius-md: 12px;
       --radius-lg: 16px;
-      --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.38);
     }
 
     *, *::before, *::after {
@@ -80,11 +73,10 @@
       display: none !important;
     }
 
-    /* Scrollbars oscuros */
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: var(--bg-base); }
     ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
-    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f5780; }
 
     /* =========================================================================
        HEADER Y BARRA DE PARÁMETROS FIJA
@@ -93,7 +85,7 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(7, 11, 20, 0.94);
+      background: rgba(9, 14, 26, 0.95);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
@@ -130,16 +122,10 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #04100b;
+      color: #03150e;
       font-weight: 800;
       box-shadow: 0 0 22px rgba(16, 185, 129, 0.28);
       flex-shrink: 0;
-    }
-
-    .brand-title-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
     }
 
     .brand-title-row {
@@ -162,7 +148,7 @@
       font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       padding: 2px 8px;
       border-radius: 99px;
       background: var(--emerald-soft);
@@ -197,8 +183,8 @@
     }
 
     .status-badge.manual {
-      background: var(--sky-soft);
-      border-color: var(--sky-border);
+      background: var(--cyan-soft);
+      border-color: var(--cyan-border);
       color: #7dd3fc;
     }
 
@@ -299,14 +285,14 @@
     /* Barra de Parámetros del Motor */
     .params-strip {
       border-top: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(17, 24, 39, 0.75);
       padding: 10px 0 12px;
     }
 
     .params-grid {
       display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 11px;
       align-items: end;
     }
 
@@ -328,7 +314,7 @@
       font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       color: var(--text-secondary);
       white-space: nowrap;
       overflow: hidden;
@@ -366,7 +352,70 @@
       border-color: var(--emerald);
     }
 
-    /* Sliders personalizados */
+    /* Toggle Switch Ancla Auto */
+    .anchor-toggle-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .anchor-toggle-box.active {
+      border-color: var(--emerald-border);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .anchor-toggle-text {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .switch-track {
+      width: 34px;
+      height: 18px;
+      border-radius: 99px;
+      background: var(--border-strong);
+      position: relative;
+      flex-shrink: 0;
+      transition: background 0.18s ease;
+    }
+
+    .switch-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.18s ease;
+    }
+
+    .anchor-toggle-box.active .switch-track {
+      background: var(--emerald);
+    }
+
+    .anchor-toggle-box.active .switch-thumb {
+      transform: translateX(16px);
+    }
+
+    .param-field.dimmed {
+      opacity: 0.5;
+    }
+
+    /* Sliders */
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
@@ -391,17 +440,10 @@
       transition: transform 0.12s ease;
     }
 
-    input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.15);
-    }
-
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
     input[type="range"]::-moz-range-thumb {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: var(--emerald);
-      border: 2px solid var(--bg-base);
-      cursor: pointer;
+      width: 16px; height: 16px; border-radius: 50%;
+      background: var(--emerald); border: 2px solid var(--bg-base); cursor: pointer;
     }
 
     input[type="range"].slider-amber::-webkit-slider-thumb { background: var(--amber); box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25); }
@@ -462,9 +504,7 @@
       transition: all 0.15s ease;
     }
 
-    .tab-btn:hover {
-      color: var(--text-primary);
-    }
+    .tab-btn:hover { color: var(--text-primary); }
 
     .tab-btn.active {
       background: var(--emerald);
@@ -485,7 +525,6 @@
       color: #03150e;
     }
 
-    /* KPI Strip */
     .kpi-group {
       display: flex;
       flex-wrap: wrap;
@@ -519,13 +558,12 @@
     .kpi-chip.ev-chip strong { color: var(--emerald); }
 
     .kpi-chip.steam-chip {
-      background: var(--steam-soft);
-      border-color: var(--steam-border);
-      color: #fed7aa;
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: #fde68a;
     }
-    .kpi-chip.steam-chip strong { color: var(--steam); }
+    .kpi-chip.steam-chip strong { color: var(--amber); }
 
-    /* Fila de búsqueda, orden y toggle steam */
     .filters-row {
       display: flex;
       flex-wrap: wrap;
@@ -600,18 +638,17 @@
     }
 
     .steam-toggle-btn:hover {
-      border-color: var(--steam-border);
-      color: #fdba74;
+      border-color: var(--amber-border);
+      color: #fcd34d;
     }
 
     .steam-toggle-btn.active {
-      background: var(--steam-soft);
-      border-color: var(--steam);
-      color: #fb923c;
-      box-shadow: 0 0 12px rgba(249, 115, 22, 0.22);
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: #fbbf24;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.22);
     }
 
-    /* Pills dinámicas de ligas */
     .league-pills {
       display: flex;
       flex-wrap: wrap;
@@ -640,8 +677,8 @@
     }
 
     .league-pill.active {
-      background: var(--sky-soft);
-      border-color: var(--sky-border);
+      background: var(--cyan-soft);
+      border-color: var(--cyan-border);
       color: #7dd3fc;
     }
 
@@ -652,7 +689,7 @@
     }
 
     /* =========================================================================
-       TABLA RADAR GLOBAL DE VALUE BETS
+       PANELES Y TABLAS
        ========================================================================= */
     .panel-card {
       background: var(--bg-card);
@@ -708,7 +745,7 @@
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--text-secondary);
-      background: rgba(7, 11, 20, 0.7);
+      background: rgba(9, 14, 26, 0.72);
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
     }
@@ -720,7 +757,7 @@
 
     table.quant-table td {
       padding: 11px 14px;
-      border-bottom: 1px solid rgba(30, 41, 59, 0.75);
+      border-bottom: 1px solid rgba(31, 45, 69, 0.78);
       vertical-align: middle;
     }
 
@@ -758,7 +795,7 @@
     }
 
     .league-tag {
-      color: var(--sky);
+      color: var(--cyan);
       font-weight: 600;
     }
 
@@ -786,9 +823,9 @@
     }
 
     .badge-steam {
-      background: var(--steam-soft);
-      color: #fb923c;
-      border: 1px solid var(--steam-border);
+      background: var(--amber-soft);
+      color: #fbbf24;
+      border: 1px solid var(--amber-border);
     }
 
     .badge-ev-pos {
@@ -803,6 +840,12 @@
       border: 1px solid var(--amber-border);
     }
 
+    .badge-loss {
+      background: var(--red-soft);
+      color: #fca5a5;
+      border: 1px solid var(--red-border);
+    }
+
     .badge-source-sos {
       background: var(--emerald-soft);
       color: #6ee7b7;
@@ -810,24 +853,29 @@
     }
 
     .badge-source-espn {
-      background: var(--sky-soft);
+      background: var(--cyan-soft);
       color: #7dd3fc;
-      border: 1px solid var(--sky-border);
+      border: 1px solid var(--cyan-border);
+    }
+
+    .badge-anchor {
+      background: rgba(167, 139, 250, 0.14);
+      color: #c4b5fd;
+      border: 1px solid rgba(167, 139, 250, 0.35);
     }
 
     .badge-rest-tired {
-      background: var(--danger-soft);
+      background: var(--red-soft);
       color: #fca5a5;
-      border: 1px solid var(--danger-border);
+      border: 1px solid var(--red-border);
     }
 
     .badge-rest-ok {
-      background: rgba(30, 41, 59, 0.8);
+      background: rgba(31, 45, 69, 0.7);
       color: var(--text-secondary);
       border: 1px solid var(--border);
     }
 
-    /* Input inline de cuota editable */
     .odd-inline-input {
       width: 78px;
       height: 30px;
@@ -846,7 +894,7 @@
     }
 
     .odd-inline-input:focus {
-      border-color: var(--sky);
+      border-color: var(--cyan);
       box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
     }
 
@@ -860,16 +908,16 @@
     .text-emerald { color: #34d399; }
     .text-amber { color: #fbbf24; }
     .text-danger { color: #f87171; }
-    .text-sky { color: #38bdf8; }
+    .text-cyan { color: #38bdf8; }
     .text-muted { color: var(--text-muted); }
     .text-secondary { color: var(--text-secondary); }
 
     /* =========================================================================
-       VISTA CARTELERA CRONOLÓGICA (TARJETAS DE PARTIDOS)
+       CARTELERA CRONOLÓGICA (TARJETAS DE PARTIDOS)
        ========================================================================= */
     .schedule-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
       gap: 14px;
       padding: 16px;
     }
@@ -881,7 +929,7 @@
       padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 10px;
       cursor: pointer;
       transition: border-color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
     }
@@ -889,11 +937,11 @@
     .match-card:hover {
       border-color: var(--emerald-border);
       transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
     }
 
     .match-card.has-steam {
-      border-color: var(--steam-border);
+      border-color: var(--amber-border);
     }
 
     .mc-top {
@@ -917,6 +965,8 @@
       align-items: center;
       gap: 5px;
       flex-shrink: 0;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
 
     .mc-teams {
@@ -967,7 +1017,7 @@
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 7px;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(17, 24, 39, 0.92);
       border: 1px solid var(--border);
       flex-shrink: 0;
     }
@@ -992,15 +1042,57 @@
 
     .form-dot.W { background: var(--emerald-soft); color: #34d399; border: 1px solid var(--emerald-border); }
     .form-dot.D { background: rgba(100, 116, 139, 0.22); color: #cbd5e1; border: 1px solid rgba(100, 116, 139, 0.4); }
-    .form-dot.L { background: var(--danger-soft); color: #f87171; border: 1px solid var(--danger-border); }
+    .form-dot.L { background: var(--red-soft); color: #f87171; border: 1px solid var(--red-border); }
 
     .no-history-tag {
       font-size: 10px;
       font-style: italic;
       color: var(--text-muted);
-      background: rgba(30, 41, 59, 0.6);
+      background: rgba(31, 45, 69, 0.6);
       padding: 1px 6px;
       border-radius: 4px;
+    }
+
+    .mc-quick-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .mc-quick-cell {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 4px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .mc-quick-cell.is-val {
+      border-color: var(--emerald-border);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .mc-quick-lbl {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .mc-quick-prob {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .mc-quick-odd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--cyan);
     }
 
     .mc-footer {
@@ -1013,21 +1105,103 @@
       font-size: 11.5px;
     }
 
-    .mc-probs-bar {
+    /* =========================================================================
+       VISTA 3: AUTO-CALIBRACIÓN (BRIER, ROI & CLV)
+       ========================================================================= */
+    .cal-section-stack {
       display: flex;
-      height: 5px;
-      border-radius: 99px;
-      overflow: hidden;
-      background: var(--border);
+      flex-direction: column;
+      gap: 16px;
     }
 
-    .mc-probs-bar > div:nth-child(1) { background: var(--emerald); }
-    .mc-probs-bar > div:nth-child(2) { background: #64748b; }
-    .mc-probs-bar > div:nth-child(3) { background: var(--sky); }
+    .cal-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .cal-kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .cal-kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .cal-kpi-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    .cal-kpi-value {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    .cal-kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .info-banner {
+      background: var(--cyan-soft);
+      border: 1px solid var(--cyan-border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      color: #bae6fd;
+      font-size: 12.5px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .cal-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(9, 14, 26, 0.45);
+    }
+
+    .cal-filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cal-pick-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 4px;
+      font-size: 11.5px;
+    }
+
+    .cal-pick-line:last-child { margin-bottom: 0; }
 
     /* Estado vacío */
     .empty-state {
-      padding: 44px 20px;
+      padding: 40px 20px;
       text-align: center;
       color: var(--text-secondary);
     }
@@ -1045,7 +1219,7 @@
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(2, 6, 15, 0.82);
+      background: rgba(4, 8, 16, 0.84);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       display: flex;
@@ -1057,7 +1231,7 @@
 
     .modal-dialog {
       width: 100%;
-      max-width: 1060px;
+      max-width: 1080px;
       max-height: 92vh;
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
@@ -1068,14 +1242,12 @@
       overflow: hidden;
     }
 
-    .modal-dialog.modal-md {
-      max-width: 800px;
-    }
+    .modal-dialog.modal-md { max-width: 800px; }
 
     .modal-header {
       padding: 16px 20px;
       border-bottom: 1px solid var(--border);
-      background: rgba(7, 11, 20, 0.65);
+      background: rgba(9, 14, 26, 0.72);
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
@@ -1096,10 +1268,7 @@
       flex-shrink: 0;
     }
 
-    .modal-close:hover {
-      color: #ffffff;
-      border-color: var(--border-strong);
-    }
+    .modal-close:hover { color: #ffffff; border-color: var(--border-strong); }
 
     .modal-body {
       padding: 18px 20px;
@@ -1112,7 +1281,7 @@
     .modal-footer {
       padding: 12px 20px;
       border-top: 1px solid var(--border);
-      background: rgba(7, 11, 20, 0.65);
+      background: rgba(9, 14, 26, 0.72);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -1120,24 +1289,20 @@
       gap: 10px;
     }
 
-    /* Banner Steam Move dentro del Auditor */
     .steam-banner {
-      background: var(--steam-soft);
-      border: 1px solid var(--steam-border);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
       border-radius: var(--radius-md);
       padding: 11px 14px;
-      color: #fed7aa;
+      color: #fde68a;
       display: flex;
       flex-direction: column;
       gap: 5px;
       font-size: 12.5px;
     }
 
-    .steam-banner strong {
-      color: #fb923c;
-    }
+    .steam-banner strong { color: #fbbf24; }
 
-    /* Bloques internos del Auditor */
     .auditor-grid-2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1179,7 +1344,7 @@
       display: flex;
       flex-direction: column;
       gap: 2px;
-      min-width: 85px;
+      min-width: 82px;
     }
 
     .lambda-stat span.lbl {
@@ -1202,6 +1367,13 @@
       background: var(--border);
     }
 
+    .auditor-markets-scroll {
+      max-height: 340px;
+      overflow-y: auto;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
     .score-row {
       display: flex;
       align-items: center;
@@ -1209,7 +1381,6 @@
       gap: 10px;
       margin-bottom: 8px;
     }
-
     .score-row:last-child { margin-bottom: 0; }
 
     .score-bar-track {
@@ -1223,7 +1394,7 @@
     .score-bar-fill {
       height: 100%;
       border-radius: 99px;
-      background: linear-gradient(90deg, var(--emerald), var(--sky));
+      background: linear-gradient(90deg, var(--emerald), var(--cyan));
     }
 
     .comp-table {
@@ -1234,7 +1405,7 @@
 
     .comp-table th, .comp-table td {
       padding: 6px 6px;
-      border-bottom: 1px solid rgba(30, 41, 59, 0.7);
+      border-bottom: 1px solid rgba(31, 45, 69, 0.7);
       text-align: right;
     }
 
@@ -1250,10 +1421,9 @@
       color: var(--text-muted);
     }
 
-    /* Textarea JSON modal */
     .json-textarea {
       width: 100%;
-      min-height: 340px;
+      min-height: 330px;
       padding: 12px;
       border-radius: var(--radius-md);
       border: 1px solid var(--border);
@@ -1271,19 +1441,18 @@
     .error-banner {
       padding: 9px 12px;
       border-radius: var(--radius-sm);
-      background: var(--danger-soft);
-      border: 1px solid var(--danger-border);
+      background: var(--red-soft);
+      border: 1px solid var(--red-border);
       color: #fca5a5;
       font-family: var(--font-mono);
       font-size: 12px;
     }
 
-    /* Drag & Drop Overlay */
     .drop-overlay {
       position: fixed;
       inset: 0;
       z-index: 80;
-      background: rgba(7, 11, 20, 0.92);
+      background: rgba(9, 14, 26, 0.92);
       border: 3px dashed var(--emerald);
       display: flex;
       align-items: center;
@@ -1293,7 +1462,6 @@
       padding: 20px;
     }
 
-    /* Toast Notifications */
     .toast-stack {
       position: fixed;
       bottom: 16px;
@@ -1317,9 +1485,6 @@
       font-size: 12.5px;
       font-weight: 600;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
-      display: flex;
-      align-items: center;
-      gap: 8px;
       opacity: 0;
       transform: translateY(8px);
       transition: all 0.22s ease;
@@ -1328,56 +1493,31 @@
     .toast.show { opacity: 1; transform: translateY(0); }
     .toast.success { border-color: var(--emerald-border); color: #a7f3d0; }
     .toast.warn { border-color: var(--amber-border); color: #fde68a; }
-    .toast.error { border-color: var(--danger-border); color: #fecaca; }
-    .toast.info { border-color: var(--sky-border); color: #bae6fd; }
+    .toast.error { border-color: var(--red-border); color: #fecaca; }
+    .toast.info { border-color: var(--cyan-border); color: #bae6fd; }
 
     /* =========================================================================
-       RESPONSIVE BREAKPOINTS (TABLET Y MÓVIL)
+       RESPONSIVE BREAKPOINTS
        ========================================================================= */
-    @media (max-width: 1150px) {
-      .params-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
+    @media (max-width: 1250px) {
+      .params-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .cal-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
 
-    @media (max-width: 780px) {
-      .params-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-      }
-      .auditor-grid-2 {
-        grid-template-columns: 1fr;
-      }
-      .schedule-grid {
-        grid-template-columns: 1fr;
-        padding: 12px;
-      }
-      .modal-body {
-        padding: 14px;
-      }
-      .modal-header {
-        padding: 13px 14px;
-      }
-      .header-bar {
-        padding: 10px 0;
-      }
-      .brand-title {
-        font-size: 15px;
-      }
+    @media (max-width: 820px) {
+      .params-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .cal-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .auditor-grid-2 { grid-template-columns: 1fr; }
+      .schedule-grid { grid-template-columns: 1fr; padding: 12px; }
+      .modal-body { padding: 14px; }
+      .modal-header { padding: 13px 14px; }
     }
 
     @media (max-width: 480px) {
-      .container {
-        padding: 0 10px;
-      }
-      .btn {
-        padding: 7px 10px;
-        font-size: 11.5px;
-      }
-      .tab-btn {
-        font-size: 12px;
-        padding: 7px 10px;
-      }
+      .container { padding: 0 10px; }
+      .cal-kpi-grid { grid-template-columns: 1fr; }
+      .btn { padding: 7px 10px; font-size: 11.5px; }
+      .tab-btn { font-size: 12px; padding: 7px 10px; }
     }
   </style>
 </head>
@@ -1387,11 +1527,11 @@
   <div id="dropOverlay" class="drop-overlay hidden">
     <div>
       <h2 style="margin:0 0 8px;color:#fff;font-size:22px;">Suelta tu archivo partidos_hoy.json</h2>
-      <p style="margin:0;color:var(--text-secondary);">Recálculo inmediato de Dixon-Coles, Pinnacle Sin Vig, Steam Moves y Kelly.</p>
+      <p style="margin:0;color:var(--text-secondary);">Recálculo inmediato de Dixon-Coles V4, Ancla Auto, Steam Moves y Kelly.</p>
     </div>
   </div>
 
-  <!-- Contenedor de Toasts -->
+  <!-- Toasts -->
   <div id="toastStack" class="toast-stack"></div>
 
   <!-- HEADER + BARRA FIJA DE PARÁMETROS -->
@@ -1404,11 +1544,9 @@
               <path d="M3 20h18"/><path d="M6 16v-4"/><path d="M12 16V8"/><path d="M18 16V4"/>
             </svg>
           </div>
-          <div class="brand-title-wrap">
-            <div class="brand-title-row">
-              <h1 class="brand-title">QuantFutbol V3</h1>
-              <span class="version-pill">Dixon-Coles &amp; Steam</span>
-            </div>
+          <div class="brand-title-row">
+            <h1 class="brand-title">QuantFutbol V4</h1>
+            <span class="version-pill">Dixon-Coles, Steam &amp; Auto-Calibración</span>
           </div>
           <div id="sourceBadge" class="status-badge">
             <span class="status-dot"></span>
@@ -1419,7 +1557,7 @@
         <div class="header-actions">
           <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden" />
 
-          <button id="btnReload" type="button" class="btn btn-primary" title="Recargar ./partidos_hoy.json">
+          <button id="btnReload" type="button" class="btn btn-primary" title="Recargar partidos_hoy.json y historial_calibracion.json">
             <svg id="reloadIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/>
             </svg>
@@ -1450,7 +1588,7 @@
       </div>
     </div>
 
-    <!-- BARRA DE PARÁMETROS FIJA (PERSISTIDA EN LOCALSTORAGE) -->
+    <!-- BARRA DE PARÁMETROS FIJA -->
     <div id="paramsStrip" class="params-strip">
       <div class="container">
         <div class="params-grid">
@@ -1462,10 +1600,10 @@
           <div class="param-field">
             <label for="cfgKelly" class="param-label">Fracción de Kelly</label>
             <select id="cfgKelly" class="select-ctrl">
-              <option value="0.125">0.125x (Octavo)</option>
               <option value="0.25" selected>0.25x (Cuarto de Kelly)</option>
               <option value="0.5">0.50x (Medio Kelly)</option>
-              <option value="1">1.00x (Full Kelly)</option>
+              <option value="0.125">0.125x (Octavo)</option>
+              <option value="1">1.00x (Kelly Completo)</option>
             </select>
           </div>
 
@@ -1485,12 +1623,12 @@
           <div class="param-field">
             <div class="param-label-row">
               <label for="cfgWeightForm" class="param-label">Peso Forma</label>
-              <span id="valWeightForm" class="param-val" style="color:var(--sky);">20%</span>
+              <span id="valWeightForm" class="param-val" style="color:var(--cyan);">20%</span>
             </div>
             <input id="cfgWeightForm" type="range" min="0" max="50" step="5" value="20" />
           </div>
 
-          <div class="param-field">
+          <div class="param-field" id="pinGlobalField">
             <div class="param-label-row">
               <label for="cfgWeightPin" class="param-label">Consenso Pinnacle</label>
               <span id="valWeightPin" class="param-val" style="color:var(--amber);">30%</span>
@@ -1501,9 +1639,17 @@
           <div class="param-field">
             <div class="param-label-row">
               <label for="cfgRho" class="param-label">Dixon-Coles ρ</label>
-              <span id="valRho" class="param-val" style="color:#c084fc;">-0.10</span>
+              <span id="valRho" class="param-val" style="color:var(--purple);">-0.10</span>
             </div>
-            <input id="cfgRho" type="range" min="-0.20" max="0.10" step="0.01" value="-0.10" />
+            <input id="cfgRho" type="range" min="-0.20" max="0.00" step="0.01" value="-0.10" />
+          </div>
+
+          <div class="param-field">
+            <span class="param-label">Ancla Dinámica</span>
+            <div id="btnAutoAnchor" class="anchor-toggle-box active" role="switch" aria-checked="true" tabindex="0" title="Cuando está activo usa 55% Pinnacle en ligas ESPN (Argentina/Copas) y 30% en Football-Data (SoS)">
+              <span class="anchor-toggle-text">Ancla Auto (55% / 30%)</span>
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </div>
           </div>
         </div>
       </div>
@@ -1513,7 +1659,7 @@
   <!-- CONTENIDO PRINCIPAL -->
   <main class="container main-wrap">
 
-    <!-- BARRA DE VISTAS, FILTROS, BUSCADOR Y LIGAS -->
+    <!-- NAVEGACIÓN PRINCIPAL Y FILTROS -->
     <section class="controls-card">
       <div class="tabs-top-row">
         <div class="tabs-group" role="tablist">
@@ -1522,12 +1668,16 @@
             <span id="tabRadarCount" class="tab-count">0</span>
           </button>
           <button id="tabSchedule" type="button" class="tab-btn" role="tab" aria-selected="false">
-            <span>Cartelera Cronológica (Todos los partidos)</span>
+            <span>Cartelera Cronológica</span>
             <span id="tabScheduleCount" class="tab-count">0</span>
+          </button>
+          <button id="tabCalibration" type="button" class="tab-btn" role="tab" aria-selected="false">
+            <span>Auto-Calibración (Brier, ROI &amp; CLV)</span>
+            <span id="tabCalCount" class="tab-count">0</span>
           </button>
         </div>
 
-        <div class="kpi-group">
+        <div id="marketKpiStrip" class="kpi-group">
           <div class="kpi-chip">Partidos: <strong id="kpiMatches">0</strong></div>
           <div class="kpi-chip ev-chip">Value Bets: <strong id="kpiValueBets">0</strong></div>
           <div class="kpi-chip steam-chip">Steam 🔥: <strong id="kpiSteam">0</strong></div>
@@ -1535,33 +1685,37 @@
         </div>
       </div>
 
-      <div class="filters-row">
-        <div class="search-box">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-          </svg>
-          <input id="searchTeam" type="text" placeholder="Buscar equipo (ej. Liverpool, River, Boca, Arsenal)..." class="search-input" />
+      <!-- Controles de filtrado (ocultos en la pestaña de Auto-Calibración) -->
+      <div id="marketFiltersContainer" style="display:flex;flex-direction:column;gap:11px;">
+        <div class="filters-row">
+          <div class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input id="searchTeam" type="text" placeholder="Buscar equipo o liga (ej. Liverpool, River, Boca, Serie A)..." class="search-input" />
+          </div>
+
+          <div class="sort-wrap">
+            <label for="sortSelect">Orden:</label>
+            <select id="sortSelect" class="select-ctrl sort-select">
+              <option value="ev">Mayor EV %</option>
+              <option value="date">Fecha más próxima</option>
+              <option value="league">Liga (A–Z)</option>
+            </select>
+          </div>
+
+          <button id="btnOnlySteam" type="button" class="steam-toggle-btn" aria-pressed="false">
+            <span>Solo Steam Moves 🔥</span>
+          </button>
         </div>
 
-        <div class="sort-wrap">
-          <label for="sortSelect">Orden:</label>
-          <select id="sortSelect" class="select-ctrl sort-select">
-            <option value="ev">Mayor EV %</option>
-            <option value="date">Fecha (Más próximos)</option>
-          </select>
-        </div>
-
-        <button id="btnOnlySteam" type="button" class="steam-toggle-btn" aria-pressed="false">
-          <span>Solo Steam Moves 🔥</span>
-        </button>
-      </div>
-
-      <div id="leaguePills" class="league-pills" aria-label="Filtro por liga">
-        <!-- Pills dinámicas generadas por JS -->
+        <div id="leaguePills" class="league-pills" aria-label="Filtro por liga"></div>
       </div>
     </section>
 
-    <!-- VISTA 1: RADAR GLOBAL DE VALUE BETS (+EV) -->
+    <!-- =====================================================================
+         VISTA 1: RADAR VALUE BETS (+EV)
+         ===================================================================== -->
     <section id="viewRadar" class="panel-card">
       <div class="panel-header">
         <div>
@@ -1569,7 +1723,7 @@
             <span style="width:9px;height:9px;border-radius:50%;background:var(--emerald);display:inline-block;box-shadow:0 0 10px var(--emerald);"></span>
             Radar Global de Value Bets (+EV)
           </h2>
-          <p class="panel-subtitle">Edita cualquier Cuota Casa inline para recalcular al instante. Haz clic en la fila para abrir el Auditor de Partido.</p>
+          <p class="panel-subtitle">Edita cualquier Cuota Casa inline para recalcular al instante. Haz clic en una fila para abrir el Auditor de Partido.</p>
         </div>
         <div class="mono" style="font-size:11px;color:var(--text-muted);">
           Tope Kelly: <strong style="color:var(--text-primary);">8%</strong> · Amortiguador EV &gt;15% activo
@@ -1590,24 +1744,110 @@
               <th class="num">Stake Sugerido</th>
             </tr>
           </thead>
-          <tbody id="radarTableBody">
-            <!-- Renderizado dinámico -->
-          </tbody>
+          <tbody id="radarTableBody"></tbody>
         </table>
       </div>
     </section>
 
-    <!-- VISTA 2: CARTELERA CRONOLÓGICA (TODOS LOS PARTIDOS) -->
+    <!-- =====================================================================
+         VISTA 2: CARTELERA CRONOLÓGICA (TODOS LOS PARTIDOS)
+         ===================================================================== -->
     <section id="viewSchedule" class="panel-card hidden">
       <div class="panel-header">
         <div>
           <h2 class="panel-title">Cartelera Cronológica (Todos los partidos)</h2>
-          <p class="panel-subtitle">Ordenados del más próximo al más lejano en hora local. Haz clic en cualquier tarjeta para abrir el Auditor de Partido.</p>
+          <p class="panel-subtitle">Ordenados del más próximo al más lejano en hora local. Haz clic en cualquier partido para abrir el Auditor.</p>
+        </div>
+      </div>
+      <div id="scheduleGrid" class="schedule-grid"></div>
+    </section>
+
+    <!-- =====================================================================
+         VISTA 3: AUTO-CALIBRACIÓN (BRIER, ROI & CLV)
+         ===================================================================== -->
+    <section id="viewCalibration" class="cal-section-stack hidden">
+      <!-- KPI Strip Calibración -->
+      <div id="calKpiGrid" class="cal-kpi-grid"></div>
+
+      <!-- Banner informativo si aún no hay partidos liquidados -->
+      <div id="calZeroSettledBanner" class="info-banner hidden">
+        <span style="font-size:16px;line-height:1;">ℹ️</span>
+        <div>
+          <strong style="color:#fff;">Recolección en curso — Partidos pendientes de liquidación:</strong>
+          Los partidos próximos ya están registrados en <code class="mono" style="color:var(--emerald);">historial_calibracion.json</code> con sus probabilidades previas y cuotas de cierre. Se liquidarán automáticamente ~2.5 horas después del pitazo inicial en la siguiente ejecución de GitHub Actions.
         </div>
       </div>
 
-      <div id="scheduleGrid" class="schedule-grid">
-        <!-- Tarjetas generadas por JS -->
+      <!-- Rendimiento por Liga -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Rendimiento por Liga</h2>
+            <p class="panel-subtitle">Precisión probabilística (Brier Score: menor es mejor) y rentabilidad simulada por competición.</p>
+          </div>
+          <div id="calUpdatedTag" class="mono" style="font-size:11px;color:var(--text-muted);"></div>
+        </div>
+        <div class="table-scroll">
+          <table class="quant-table" style="min-width:760px;">
+            <thead>
+              <tr>
+                <th>Liga</th>
+                <th class="num">Liquidados</th>
+                <th class="num">Brier 1X2</th>
+                <th class="num">Brier O/U 2.5</th>
+                <th class="num">Picks +EV</th>
+                <th class="num">Aciertos</th>
+                <th class="num">Profit (u)</th>
+                <th class="num">ROI %</th>
+                <th class="num">CLV %</th>
+              </tr>
+            </thead>
+            <tbody id="calLeagueTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Historial de Predicciones -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Historial de Predicciones</h2>
+            <p class="panel-subtitle">Auditoría partido a partido: probabilidades predichas, picks +EV, cuota de cierre de Pinnacle y marcador real.</p>
+          </div>
+        </div>
+
+        <div class="cal-filter-bar">
+          <div class="cal-filter-pills" id="calStatusFilters">
+            <button type="button" data-cal-filter="all" class="league-pill active">Todos</button>
+            <button type="button" data-cal-filter="settled" class="league-pill">Liquidados</button>
+            <button type="button" data-cal-filter="pending" class="league-pill">Pendientes</button>
+            <button type="button" data-cal-filter="picks" class="league-pill">Solo con Picks +EV</button>
+          </div>
+          <div class="search-box" style="max-width:300px;flex:1 1 200px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input id="calSearchInput" type="text" placeholder="Buscar partido o liga..." class="search-input" />
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="quant-table" style="min-width:920px;">
+            <thead>
+              <tr>
+                <th>Partido &amp; Liga</th>
+                <th>Fecha</th>
+                <th class="num">Ancla</th>
+                <th>Prob. Predichas (1 / X / 2 · +2.5)</th>
+                <th>Picks +EV (Tomada → Cierre · CLV)</th>
+                <th class="num">Marcador</th>
+                <th class="num">Brier 1X2</th>
+                <th class="num">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="calRecordsTableBody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -1617,19 +1857,14 @@
   <div id="auditorModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auditorTitle">
     <div class="modal-dialog">
       <div class="modal-header">
-        <div id="auditorHeaderContent" style="min-width:0;flex:1;">
-          <!-- Dinámico -->
-        </div>
+        <div id="auditorHeaderContent" style="min-width:0;flex:1;"></div>
         <button id="btnCloseAuditor" type="button" class="modal-close" aria-label="Cerrar auditor">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
           </svg>
         </button>
       </div>
-
-      <div id="auditorBody" class="modal-body">
-        <!-- Contenido dinámico completo del Auditor -->
-      </div>
+      <div id="auditorBody" class="modal-body"></div>
     </div>
   </div>
 
@@ -1650,7 +1885,7 @@
 
       <div class="modal-body">
         <div id="jsonErrorBox" class="error-banner hidden"></div>
-        <textarea id="jsonTextarea" class="json-textarea" spellcheck="false" placeholder='Pega aquí el contenido de partidos_hoy.json...'></textarea>
+        <textarea id="jsonTextarea" class="json-textarea" spellcheck="false" placeholder="Pega aquí el contenido de partidos_hoy.json..."></textarea>
       </div>
 
       <div class="modal-footer">
@@ -1668,16 +1903,16 @@
   </div>
 
   <!-- =========================================================================
-       MOTOR MATEMÁTICO V3 (DIXON-COLES + PINNACLE NO-VIG + EV SANITY) Y UI
+       MOTOR MATEMÁTICO V4 (EXACT PYTHON V4 REPLICA) + AUTO-CALIBRACIÓN + UI
        ========================================================================= -->
   <script>
     (function () {
       "use strict";
 
       /*************************************************************************
-       * 1. DATASET DEMO EMBEBIDO (5 PARTIDOS REALES DE RESPALDO OFFLINE)
+       * 1. DATASETS DEMO DE RESPALDO OFFLINE
        *************************************************************************/
-      const DEMO_PAYLOAD = {
+      const DEMO_MATCHES_PAYLOAD = {
         updatedAt: "2026-11-29T00:16:47.104062+00:00",
         date: "2026-11-29",
         matches: [
@@ -1703,7 +1938,8 @@
               homeInjuriesList: [], awayInjuriesList: [],
               weatherFactor: 1.0,
               steamMoves: [],
-              dataSource: "ESPN / ESPN"
+              dataSource: "ESPN / ESPN",
+              recommendedPinnacleWeight: 0.55
             },
             odds: {
               home: 4.6, draw: 3.25, away: 2.08,
@@ -1739,7 +1975,8 @@
               steamMoves: [
                 { market: "over25", open: 1.73, now: 1.64, dropPct: -5.2 }
               ],
-              dataSource: "Football-Data (SoS) / Football-Data (SoS)"
+              dataSource: "Football-Data (SoS) / Football-Data (SoS)",
+              recommendedPinnacleWeight: 0.30
             },
             odds: {
               home: 5.0, draw: 4.36, away: 1.8,
@@ -1773,7 +2010,8 @@
               homeInjuriesList: [], awayInjuriesList: [],
               weatherFactor: 1.0,
               steamMoves: [],
-              dataSource: "Football-Data (SoS) / Football-Data (SoS)"
+              dataSource: "Football-Data (SoS) / Football-Data (SoS)",
+              recommendedPinnacleWeight: 0.30
             },
             odds: {
               home: 2.04, draw: 3.94, away: 3.9,
@@ -1807,7 +2045,8 @@
               homeInjuriesList: [], awayInjuriesList: [],
               weatherFactor: 1.0,
               steamMoves: [],
-              dataSource: "Football-Data (SoS) / Football-Data (SoS)"
+              dataSource: "Football-Data (SoS) / Football-Data (SoS)",
+              recommendedPinnacleWeight: 0.30
             },
             odds: {
               home: 2.06, draw: 3.88, away: 4.0,
@@ -1841,7 +2080,8 @@
               homeInjuriesList: [], awayInjuriesList: [],
               weatherFactor: 1.0,
               steamMoves: [],
-              dataSource: "ESPN / ESPN"
+              dataSource: "ESPN / ESPN",
+              recommendedPinnacleWeight: 0.55
             },
             odds: {
               home: 1.45, draw: 4.55, away: 8.8,
@@ -1856,10 +2096,115 @@
         ]
       };
 
+      const DEMO_CALIBRATION_PAYLOAD = {
+        updatedAt: "2026-11-29T00:16:47.104062+00:00",
+        summary: {
+          totalTracked: 4,
+          pending: 2,
+          global: {
+            settled: 2,
+            brier1x2: 0.4912,
+            brierOU25: 0.2145,
+            simBets: 3,
+            simWins: 2,
+            simProfitU: 1.38,
+            simRoiPct: 46.0,
+            avgClvPct: 2.15
+          },
+          byLeague: {
+            "Premier League": {
+              settled: 1,
+              brier1x2: 0.4620,
+              brierOU25: 0.2010,
+              simBets: 2,
+              simWins: 1,
+              simProfitU: 0.42,
+              simRoiPct: 21.0,
+              avgClvPct: 1.80
+            },
+            "Liga Profesional Argentina": {
+              settled: 1,
+              brier1x2: 0.5204,
+              brierOU25: 0.2280,
+              simBets: 1,
+              simWins: 1,
+              simProfitU: 0.96,
+              simRoiPct: 96.0,
+              avgClvPct: 2.85
+            }
+          }
+        },
+        records: [
+          {
+            id: "demo-settled-1",
+            league: "Premier League",
+            date: "2026-11-28T15:00:00Z",
+            homeTeam: "Leeds United",
+            awayTeam: "Coventry City",
+            dataSource: "Football-Data (SoS) / Football-Data (SoS)",
+            status: "settled",
+            finalScore: "2-1",
+            brier1x2: 0.4620,
+            brierOU25: 0.2010,
+            pred: { pHome: 0.582, pDraw: 0.238, pAway: 0.180, pOver25: 0.552, pUnder25: 0.448, pinnacleWeight: 0.30 },
+            closingOdds: { home: 1.48, draw: 4.82, away: 6.67, over25: 1.66, under25: 2.38 },
+            picks: [
+              { market: "over25", prob: 0.552, oddsTaken: 1.72, evPct: 5.0, won: true, profitU: 0.72, clvPct: 3.61 },
+              { market: "draw", prob: 0.238, oddsTaken: 4.90, evPct: 16.6, won: false, profitU: -1.0, clvPct: 1.66 }
+            ]
+          },
+          {
+            id: "demo-settled-2",
+            league: "Liga Profesional Argentina",
+            date: "2026-11-28T23:00:00Z",
+            homeTeam: "Boca Juniors",
+            awayTeam: "Independiente Rivadavia",
+            dataSource: "ESPN / ESPN",
+            status: "settled",
+            finalScore: "2-0",
+            brier1x2: 0.5204,
+            brierOU25: 0.2280,
+            pred: { pHome: 0.654, pDraw: 0.221, pAway: 0.125, pOver25: 0.480, pUnder25: 0.520, pinnacleWeight: 0.55 },
+            closingOdds: { home: 1.41, draw: 4.70, away: 8.20, over25: 2.02, under25: 1.85 },
+            picks: [
+              { market: "under25", prob: 0.520, oddsTaken: 1.96, evPct: 4.9, won: true, profitU: 0.96, clvPct: 2.85 }
+            ]
+          },
+          {
+            id: "f45e9062c2f755b977c98d496c22697b",
+            league: "Premier League",
+            date: "2026-11-29T12:00:00Z",
+            homeTeam: "Everton",
+            awayTeam: "Liverpool",
+            dataSource: "Football-Data (SoS) / Football-Data (SoS)",
+            status: "pending",
+            pred: { pHome: 0.192, pDraw: 0.248, pAway: 0.560, pOver25: 0.502, pUnder25: 0.498, pinnacleWeight: 0.30 },
+            closingOdds: { home: 4.63, draw: 4.02, away: 1.76, over25: 1.64, under25: 2.46 },
+            picks: [
+              { market: "draw", prob: 0.248, oddsTaken: 4.36, evPct: 8.13 }
+            ]
+          },
+          {
+            id: "d8be32bfd4622f27dc8b0430979d8593",
+            league: "Liga Profesional Argentina",
+            date: "2026-11-29T23:30:00Z",
+            homeTeam: "Boca Juniors",
+            awayTeam: "Gimnasia La Plata",
+            dataSource: "ESPN / ESPN",
+            status: "pending",
+            pred: { pHome: 0.618, pDraw: 0.242, pAway: 0.140, pOver25: 0.528, pUnder25: 0.472, pinnacleWeight: 0.55 },
+            closingOdds: { home: 1.44, draw: 4.54, away: 7.82, over25: 1.96, under25: 1.91 },
+            picks: [
+              { market: "over25", prob: 0.528, oddsTaken: 1.96, evPct: 3.49 }
+            ]
+          }
+        ]
+      };
+
       /*************************************************************************
        * 2. CONFIGURACIÓN PERSISTIDA Y ESTADO GLOBAL
        *************************************************************************/
-      const STORAGE_KEY = "quantfutbol_v3_config";
+      const STORAGE_KEY = "quantfutbol_v4_config";
       const DEFAULT_CONFIG = {
         bankroll: 100,
         kellyFraction: 0.25,
@@ -1867,22 +2212,28 @@
         weightXg: 0.65,
         weightForm: 0.20,
         weightPin: 0.30,
-        rho: -0.10
+        rho: -0.10,
+        autoAnchor: true
       };
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
 
       function loadConfig() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return { ...DEFAULT_CONFIG };
-          const parsed = JSON.parse(raw);
+          const p = JSON.parse(raw);
           return {
-            bankroll: Math.max(1, Number(parsed.bankroll) || DEFAULT_CONFIG.bankroll),
-            kellyFraction: Number(parsed.kellyFraction) || DEFAULT_CONFIG.kellyFraction,
-            minEvPct: Math.max(0, isFinite(Number(parsed.minEvPct)) ? Number(parsed.minEvPct) : DEFAULT_CONFIG.minEvPct),
-            weightXg: clamp(isFinite(Number(parsed.weightXg)) ? Number(parsed.weightXg) : DEFAULT_CONFIG.weightXg, 0, 1),
-            weightForm: clamp(isFinite(Number(parsed.weightForm)) ? Number(parsed.weightForm) : DEFAULT_CONFIG.weightForm, 0, 0.5),
-            weightPin: clamp(isFinite(Number(parsed.weightPin)) ? Number(parsed.weightPin) : DEFAULT_CONFIG.weightPin, 0, 0.7),
-            rho: clamp(isFinite(Number(parsed.rho)) ? Number(parsed.rho) : DEFAULT_CONFIG.rho, -0.2, 0.1)
+            bankroll: Math.max(1, Number(p.bankroll) || DEFAULT_CONFIG.bankroll),
+            kellyFraction: Number(p.kellyFraction) || DEFAULT_CONFIG.kellyFraction,
+            minEvPct: Math.max(0, isFinite(Number(p.minEvPct)) ? Number(p.minEvPct) : DEFAULT_CONFIG.minEvPct),
+            weightXg: clamp(isFinite(Number(p.weightXg)) ? Number(p.weightXg) : DEFAULT_CONFIG.weightXg, 0, 1),
+            weightForm: clamp(isFinite(Number(p.weightForm)) ? Number(p.weightForm) : DEFAULT_CONFIG.weightForm, 0, 0.5),
+            weightPin: clamp(isFinite(Number(p.weightPin)) ? Number(p.weightPin) : DEFAULT_CONFIG.weightPin, 0, 0.7),
+            rho: clamp(isFinite(Number(p.rho)) ? Number(p.rho) : DEFAULT_CONFIG.rho, -0.20, 0.00),
+            autoAnchor: typeof p.autoAnchor === "boolean" ? p.autoAnchor : true
           };
         } catch {
           return { ...DEFAULT_CONFIG };
@@ -1893,7 +2244,7 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state.config));
         } catch {
-          // Modo privado o almacenamiento restringido: ignorar silenciosamente
+          // Almacenamiento restringido
         }
       }
 
@@ -1902,30 +2253,28 @@
         updatedAt: null,
         rawPayload: null,
         matches: [],
-        activeTab: "radar",    // "radar" | "schedule"
+        calibrationData: null,
+        calibrationMode: "demo", // "live" | "demo"
+        activeTab: "radar",      // "radar" | "schedule" | "calibration"
         leagueFilter: "ALL",
         searchQuery: "",
-        sortBy: "ev",          // "ev" | "date"
+        sortBy: "ev",            // "ev" | "date" | "league"
         onlySteam: false,
+        calFilter: "all",        // "all" | "settled" | "pending" | "picks"
+        calSearch: "",
         auditorMatchId: null,
         config: loadConfig(),
-        // Ajustes manuales de bajas/rotación por partido (0..15%)
         injuryOverrides: {},
-        // Cuotas editadas en vivo por el usuario (por partido y mercado)
         customOdds: {}
       };
 
       /*************************************************************************
-       * 3. UTILIDADES MATEMÁTICAS Y MOTOR V3
+       * 3. MOTOR MATEMÁTICO V4 (RÉPLICA EXACTA DE PYTHON V4)
        *************************************************************************/
       const FACTORIALS = [1, 1, 2, 6, 24, 120, 720, 5040, 40320, 362880]; // 0! .. 9!
       const MAX_GOALS = 9;
-      const MAX_KELLY_CAP_PCT = 8.0; // Tope de seguridad 8% del bankroll
-      const EV_SANITY_LIMIT = 15.0;  // Alerta de anomalía y amortiguador >15%
-
-      function clamp(val, min, max) {
-        return Math.max(min, Math.min(max, val));
-      }
+      const MAX_KELLY_CAP_PCT = 8.0;
+      const EV_SANITY_LIMIT = 15.0;
 
       function isValidOdd(v) {
         return typeof v === "number" && isFinite(v) && v > 1.01;
@@ -1936,12 +2285,12 @@
         return (Math.pow(lambda, k) * Math.exp(-lambda)) / FACTORIALS[k];
       }
 
-      function dixonColesTau(x, y, lh, la, rho) {
+      function dixonColesTau(i, j, lamH, lamA, rho) {
         let tau = 1.0;
-        if (x === 0 && y === 0) tau = 1 - lh * la * rho;
-        else if (x === 0 && y === 1) tau = 1 + lh * rho;
-        else if (x === 1 && y === 0) tau = 1 + la * rho;
-        else if (x === 1 && y === 1) tau = 1 - rho;
+        if (i === 0 && j === 0) tau = 1.0 - lamH * lamA * rho;
+        else if (i === 0 && j === 1) tau = 1.0 + lamH * rho;
+        else if (i === 1 && j === 0) tau = 1.0 + lamA * rho;
+        else if (i === 1 && j === 1) tau = 1.0 - rho;
         return Math.max(0.01, tau);
       }
 
@@ -1965,11 +2314,38 @@
         return isValidOdd(val) ? val : 0;
       }
 
+      function getActivePinnacleWeight(match) {
+        const ctx = match.context || {};
+        const src = String(ctx.dataSource || "");
+        const isEspn = /ESPN/i.test(src);
+
+        if (state.config.autoAnchor) {
+          const rec = typeof ctx.recommendedPinnacleWeight === "number" && isFinite(ctx.recommendedPinnacleWeight)
+            ? clamp(ctx.recommendedPinnacleWeight, 0, 0.85)
+            : (isEspn ? 0.55 : 0.30);
+          return {
+            weight: rec,
+            mode: "auto",
+            tag: `Ancla ${Math.round(rec * 100)}% Auto (${isEspn ? "ESPN" : "SoS"})`,
+            shortTag: `${Math.round(rec * 100)}%`
+          };
+        }
+        const manual = state.config.weightPin;
+        return {
+          weight: manual,
+          mode: "manual",
+          tag: `Ancla ${Math.round(manual * 100)}% Manual`,
+          shortTag: `${Math.round(manual * 100)}%`
+        };
+      }
+
       function getMarketLabel(key, match) {
+        const home = match ? match.homeTeam : "Local";
+        const away = match ? match.awayTeam : "Visita";
         const map = {
-          home: `Local (${match.homeTeam})`,
+          home: `Local (${home})`,
           draw: "Empate (X)",
-          away: `Visitante (${match.awayTeam})`,
+          away: `Visitante (${away})`,
           dc_1x: "Doble Oportunidad 1X",
           dc_x2: "Doble Oportunidad X2",
           dc_12: "Doble Oportunidad 12",
@@ -1981,16 +2357,24 @@
           under35: "Menos 3.5 Goles",
           btts_yes: "Ambos Anotan — Sí",
           btts_no: "Ambos Anotan — No",
-          home_o05: `${match.homeTeam} +0.5`,
-          home_o15: `${match.homeTeam} +1.5`,
-          away_o05: `${match.awayTeam} +0.5`,
-          away_o15: `${match.awayTeam} +1.5`
+          home_o05: `${home} +0.5`,
+          home_o15: `${home} +1.5`,
+          away_o05: `${away} +0.5`,
+          away_o15: `${away} +1.5`
+        };
+        return map[key] || key;
+      }
+
+      function getShortMarketCode(key) {
+        const map = {
+          home: "1 (Local)", draw: "X (Empate)", away: "2 (Visita)",
+          over25: "+2.5 Goles", under25: "-2.5 Goles"
         };
         return map[key] || key;
       }
 
       /**
-       * Calcula EV%, Kelly fraccional con amortiguador EV Sanity (>15%) y tope 8%
+       * Evalúa EV%, Kelly con amortiguador >15% (0.35x sobre el exceso) y tope estricto 8%
        */
       function evaluateMarketEdge(prob, odd) {
         const hasOdd = isValidOdd(odd);
@@ -2007,8 +2391,11 @@
         const evPct = rawEdge * 100;
         const isAnomaly = evPct > EV_SANITY_LIMIT;
 
-        // Amortiguador conservador: si EV > 15%, calcula Kelly como si el EV efectivo fuera 15%
-        const effectiveEdge = isAnomaly ? (EV_SANITY_LIMIT / 100) : rawEdge;
+        // Amortiguador EV Sanity: aplica 0.35x sobre el exceso por encima de 15% y tope efectivo 25%
+        const effectiveEdge = isAnomaly
+          ? Math.min(0.25, 0.15 + (rawEdge - 0.15) * 0.35)
+          : rawEdge;
+
         let kellyPct = 0;
         if (effectiveEdge > 0 && odd > 1.01) {
           const fullKelly = effectiveEdge / (odd - 1);
@@ -2026,165 +2413,151 @@
       }
 
       /**
-       * Motor Matemático V3 Completo para un partido
+       * Motor Matemático Dixon-Coles V4 (Réplica exacta de recolector.py V4)
        */
       function analyzeMatch(match) {
         const cfg = state.config;
-        const s = match.stats || {};
+        const st = match.stats || {};
         const ctx = match.context || {};
         const odds = match.odds || {};
         const inj = getInjuryOverride(match);
 
-        const avgH = Math.max(0.4, Number(s.leagueAvgHome) || 1.48);
-        const avgA = Math.max(0.4, Number(s.leagueAvgAway) || 1.12);
+        const avgH = Math.max(0.5, Number(st.leagueAvgHome) || 1.48);
+        const avgA = Math.max(0.5, Number(st.leagueAvgAway) || 1.12);
 
-        const hGF = Number(s.homeGoalsFor) || avgH;
-        const hGA = Number(s.homeGoalsAgainst) || avgA;
-        const hXG = Number(s.homeXG) || hGF;
-        const hXGA = Number(s.homeXGA) || hGA;
+        const hGF = Number(st.homeGoalsFor) || avgH;
+        const hGA = Number(st.homeGoalsAgainst) || avgA;
+        const hXG = Number(st.homeXG) || hGF;
+        const hXGA = Number(st.homeXGA) || hGA;
 
-        const aGF = Number(s.awayGoalsFor) || avgA;
-        const aGA = Number(s.awayGoalsAgainst) || avgH;
-        const aXG = Number(s.awayXG) || aGF;
-        const aXGA = Number(s.awayXGA) || aGA;
+        const aGF = Number(st.awayGoalsFor) || avgA;
+        const aGA = Number(st.awayGoalsAgainst) || avgH;
+        const aXG = Number(st.awayXG) || aGF;
+        const aXGA = Number(st.awayXGA) || aGA;
 
-        // 1. Guardián de Forma Neutra ("DDDDD" -> 0.50 neutro)
-        const homeFormStr = (ctx.homeForm || "DDDDD").toUpperCase();
-        const awayFormStr = (ctx.awayForm || "DDDDD").toUpperCase();
+        const wXg = cfg.weightXg;
+        const wForm = cfg.weightForm;
+        const rho = cfg.rho;
+        const anchorInfo = getActivePinnacleWeight(match);
+        const wPin = anchorInfo.weight;
+
+        // 1. Tasas ataque/defensa y lambdas base (exacto a Python V4)
+        const hAtt = wXg * hXG + (1 - wXg) * hGF;
+        const hDef = wXg * hXGA + (1 - wXg) * hGA;
+        const aAtt = wXg * aXG + (1 - wXg) * aGF;
+        const aDef = wXg * aXGA + (1 - wXg) * aGA;
+
+        let lamH = (hAtt / avgH) * (aDef / avgH) * avgH;
+        let lamA = (aAtt / avgA) * (hDef / avgA) * avgA;
+
+        // 2. Factor Elo exponencial
+        const eloH = Number(ctx.homeElo) || 1550;
+        const eloA = Number(ctx.awayElo) || 1550;
+        const eloDiff = clamp(eloH - eloA, -400, 400);
+        const eloMult = Math.exp(eloDiff / 1200.0);
+        lamH *= eloMult;
+        lamA /= eloMult;
+
+        // 3. Guardián de Forma Neutra ("DDDDD" -> 0.5)
+        const homeFormStr = String(ctx.homeForm || "DDDDD").toUpperCase();
+        const awayFormStr = String(ctx.awayForm || "DDDDD").toUpperCase();
         const homeFormIsFallback = homeFormStr === "DDDDD";
         const awayFormIsFallback = awayFormStr === "DDDDD";
 
-        const effFormH = homeFormIsFallback
-          ? 0.50
-          : (typeof ctx.homeFormScore === "number" ? ctx.homeFormScore : 0.50);
-        const effFormA = awayFormIsFallback
-          ? 0.50
-          : (typeof ctx.awayFormScore === "number" ? ctx.awayFormScore : 0.50);
+        const hF = homeFormIsFallback ? 0.5 : (typeof ctx.homeFormScore === "number" ? ctx.homeFormScore : 0.5);
+        const aF = awayFormIsFallback ? 0.5 : (typeof ctx.awayFormScore === "number" ? ctx.awayFormScore : 0.5);
+        lamH *= (1.0 + wForm * (hF - 0.5) * 0.45);
+        lamA *= (1.0 + wForm * (aF - 0.5) * 0.45);
 
-        // 2. Tasas de ataque y defensa mezclando xG vs Goals
-        const wXG = cfg.weightXg;
-        const attH = (wXG * hXG + (1 - wXG) * hGF) / avgH;
-        const defH = (wXG * hXGA + (1 - wXG) * hGA) / avgA;
-        const attA = (wXG * aXG + (1 - wXG) * aGF) / avgA;
-        const defA = (wXG * aXGA + (1 - wXG) * aGA) / avgH;
-
-        let lambdaH = avgH * attH * defA;
-        let lambdaA = avgA * attA * defH;
-
-        // 3. Ajustes de Contexto
-        // 3a. Elo (exponencial suave, clamp 0.78 - 1.28)
-        const eloH = Number(ctx.homeElo) || 1550;
-        const eloA = Number(ctx.awayElo) || 1550;
-        const eloDiff = eloH - eloA;
-        lambdaH *= clamp(Math.exp(eloDiff * 0.00055), 0.78, 1.28);
-        lambdaA *= clamp(Math.exp(-eloDiff * 0.00055), 0.78, 1.28);
-
-        // 3b. Forma reciente
-        lambdaH *= Math.max(0.75, 1 + (effFormH - 0.50) * cfg.weightForm);
-        lambdaA *= Math.max(0.75, 1 + (effFormA - 0.50) * cfg.weightForm);
-
-        // 3c. Fatiga (restDays)
+        // 4. Fatiga por descanso (<= 3 días -> *0.94)
         const restH = typeof ctx.homeRestDays === "number" ? ctx.homeRestDays : 5;
         const restA = typeof ctx.awayRestDays === "number" ? ctx.awayRestDays : 5;
-        const restFactor = d => (d <= 3 ? 0.95 : d === 4 ? 0.98 : 1.0);
-        lambdaH *= restFactor(restH);
-        lambdaA *= restFactor(restA);
+        if (restH <= 3) lamH *= 0.94;
+        if (restA <= 3) lamA *= 0.94;
 
-        // 3d. Bajas / Rotación (penaliza ataque propio 1 - impact/100 y eleva rival 1 + impact/250)
-        lambdaH *= (1 - inj.home / 100) * (1 + inj.away / 250);
-        lambdaA *= (1 - inj.away / 100) * (1 + inj.home / 250);
+        // 5. Ajuste en vivo de Bajas / Rotación desde el Auditor
+        lamH *= (1 - inj.home / 100) * (1 + inj.away / 250);
+        lamA *= (1 - inj.away / 100) * (1 + inj.home / 250);
 
-        // 3e. Clima silencioso (no visible en interfaz)
-        const weather = typeof ctx.weatherFactor === "number" && ctx.weatherFactor > 0 ? ctx.weatherFactor : 1.0;
-        lambdaH *= weather;
-        lambdaA *= weather;
+        // 6. Clima silencioso + Clamp [0.20, 4.50]
+        const wf = typeof ctx.weatherFactor === "number" && ctx.weatherFactor > 0 ? ctx.weatherFactor : 1.0;
+        lamH = clamp(lamH * wf, 0.20, 4.50);
+        lamA = clamp(lamA * wf, 0.20, 4.50);
 
-        // 3f. Clamp final de lambdas (0.15 a 4.50)
-        lambdaH = clamp(lambdaH, 0.15, 4.50);
-        lambdaA = clamp(lambdaA, 0.15, 4.50);
-
-        // 4. Matriz Poisson bivariada 0..9 + Dixon-Coles
-        const rawMatrix = [];
-        let matSum = 0;
+        // 7. Matriz Poisson 10x10 (0..9) + Dixon-Coles
+        const matrix = [];
+        let totalMass = 0;
         for (let i = 0; i <= MAX_GOALS; i++) {
-          rawMatrix[i] = [];
-          const pI = poissonPmf(i, lambdaH);
+          matrix[i] = [];
+          const pI = poissonPmf(i, lamH);
           for (let j = 0; j <= MAX_GOALS; j++) {
-            const pJ = poissonPmf(j, lambdaA);
-            const tau = dixonColesTau(i, j, lambdaH, lambdaA, cfg.rho);
+            const pJ = poissonPmf(j, lamA);
+            const tau = dixonColesTau(i, j, lamH, lamA, rho);
             const p = pI * pJ * tau;
-            rawMatrix[i][j] = p;
-            matSum += p;
+            matrix[i][j] = p;
+            totalMass += p;
           }
         }
 
-        let rawH = 0, rawD = 0, rawA = 0;
-        let rawO25 = 0, rawU25 = 0;
+        let rawH = 0, rawD = 0, rawA = 0, rawO25 = 0;
         const exactScores = [];
-
         for (let i = 0; i <= MAX_GOALS; i++) {
           for (let j = 0; j <= MAX_GOALS; j++) {
-            const p = rawMatrix[i][j] / matSum;
-            rawMatrix[i][j] = p;
-            exactScores.push({ home: i, away: j, prob: p });
-
-            if (i > j) rawH += p;
-            else if (i === j) rawD += p;
-            else rawA += p;
-
-            if (i + j >= 3) rawO25 += p;
-            else rawU25 += p;
+            const pn = matrix[i][j] / totalMass;
+            matrix[i][j] = pn;
+            exactScores.push({ home: i, away: j, prob: pn });
+            if (i > j) rawH += pn;
+            else if (i === j) rawD += pn;
+            else rawA += pn;
+            if (i + j >= 3) rawO25 += pn;
           }
         }
+        const rawU25 = 1 - rawO25;
         exactScores.sort((a, b) => b.prob - a.prob);
 
-        // 5. Ancla Pinnacle Sin Vig — 1X2
+        // 8. Ancla Pinnacle Sin Vig — 1X2
         let pin1X2 = null;
-        if (isValidOdd(Number(odds.pinnacle_home)) && isValidOdd(Number(odds.pinnacle_draw)) && isValidOdd(Number(odds.pinnacle_away))) {
-          const ih = 1 / Number(odds.pinnacle_home);
-          const id = 1 / Number(odds.pinnacle_draw);
-          const ia = 1 / Number(odds.pinnacle_away);
-          const invSum = ih + id + ia;
+        const ph = Number(odds.pinnacle_home), pd = Number(odds.pinnacle_draw), pa = Number(odds.pinnacle_away);
+        if (isValidOdd(ph) && isValidOdd(pd) && isValidOdd(pa)) {
+          const invSum = (1 / ph) + (1 / pd) + (1 / pa);
           pin1X2 = {
-            home: ih / invSum,
-            draw: id / invSum,
-            away: ia / invSum,
+            home: (1 / ph) / invSum,
+            draw: (1 / pd) / invSum,
+            away: (1 / pa) / invSum,
             vigPct: (invSum - 1) * 100
           };
         }
 
         let finalH = rawH, finalD = rawD, finalA = rawA;
-        if (pin1X2 && cfg.weightPin > 0) {
-          const w = cfg.weightPin;
-          finalH = (1 - w) * rawH + w * pin1X2.home;
-          finalD = (1 - w) * rawD + w * pin1X2.draw;
-          finalA = (1 - w) * rawA + w * pin1X2.away;
-          const n = finalH + finalD + finalA;
-          finalH /= n; finalD /= n; finalA /= n;
+        if (pin1X2 && wPin > 0) {
+          finalH = (1 - wPin) * rawH + wPin * pin1X2.home;
+          finalD = (1 - wPin) * rawD + wPin * pin1X2.draw;
+          finalA = (1 - wPin) * rawA + wPin * pin1X2.away;
+          const s1 = finalH + finalD + finalA;
+          finalH /= s1; finalD /= s1; finalA /= s1;
         }
 
-        // 5b. Ancla Pinnacle Sin Vig — Over/Under 2.5 (con respaldo suave de mercado general)
+        // 9. Ancla Pinnacle / Mercado Sin Vig — Over/Under 2.5
         let ouAnchor = null;
-        if (isValidOdd(Number(odds.pinnacle_over25)) && isValidOdd(Number(odds.pinnacle_under25))) {
-          const io = 1 / Number(odds.pinnacle_over25);
-          const iu = 1 / Number(odds.pinnacle_under25);
-          const invSum = io + iu;
+        const poPin = Number(odds.pinnacle_over25), puPin = Number(odds.pinnacle_under25);
+        const poMkt = Number(odds.over25), puMkt = Number(odds.under25);
+
+        if (isValidOdd(poPin) && isValidOdd(puPin)) {
+          const invOu = (1 / poPin) + (1 / puPin);
           ouAnchor = {
-            over25: io / invSum,
-            under25: iu / invSum,
-            vigPct: (invSum - 1) * 100,
-            weightUsed: cfg.weightPin,
+            over25: (1 / poPin) / invOu,
+            under25: (1 / puPin) / invOu,
+            vigPct: (invOu - 1) * 100,
+            weightUsed: wPin,
             source: "Pinnacle Sin Vig"
           };
-        } else if (isValidOdd(Number(odds.over25)) && isValidOdd(Number(odds.under25))) {
-          const io = 1 / Number(odds.over25);
-          const iu = 1 / Number(odds.under25);
-          const invSum = io + iu;
+        } else if (isValidOdd(poMkt) && isValidOdd(puMkt)) {
+          const invOu = (1 / poMkt) + (1 / puMkt);
           ouAnchor = {
-            over25: io / invSum,
-            under25: iu / invSum,
-            vigPct: (invSum - 1) * 100,
-            weightUsed: cfg.weightPin * 0.5,
+            over25: (1 / poMkt) / invOu,
+            under25: (1 / puMkt) / invOu,
+            vigPct: (invOu - 1) * 100,
+            weightUsed: wPin * 0.5,
             source: "Mercado Sin Vig (0.5×)"
           };
         }
@@ -2192,12 +2565,12 @@
         let finalO25 = rawO25;
         let finalU25 = rawU25;
         if (ouAnchor && ouAnchor.weightUsed > 0) {
-          const w = ouAnchor.weightUsed;
-          finalO25 = (1 - w) * rawO25 + w * ouAnchor.over25;
+          const wOu = ouAnchor.weightUsed;
+          finalO25 = (1 - wOu) * rawO25 + wOu * ouAnchor.over25;
           finalU25 = 1 - finalO25;
         }
 
-        // Ajuste coherente de la matriz de goles para derivar O/U 1.5, 3.5, BTTS y Goles por Equipo
+        // 10. Derivación coherente de los 18 mercados de alta liquidez
         const scaleOver = rawO25 > 1e-9 ? finalO25 / rawO25 : 1;
         const scaleUnder = rawU25 > 1e-9 ? finalU25 / rawU25 : 1;
 
@@ -2207,7 +2580,7 @@
         for (let i = 0; i <= MAX_GOALS; i++) {
           for (let j = 0; j <= MAX_GOALS; j++) {
             const tot = i + j;
-            const pAdj = rawMatrix[i][j] * (tot >= 3 ? scaleOver : scaleUnder);
+            const pAdj = matrix[i][j] * (tot >= 3 ? scaleOver : scaleUnder);
             if (tot >= 2) pO15 += pAdj;
             if (tot >= 4) pO35 += pAdj;
             if (i >= 1 && j >= 1) pBttsYes += pAdj;
@@ -2218,15 +2591,11 @@
           }
         }
 
-        // Mapa de Steam Moves por mercado
         const steamList = Array.isArray(ctx.steamMoves) ? ctx.steamMoves : [];
         const steamMap = {};
-        steamList.forEach(sm => {
-          if (sm && sm.market) steamMap[sm.market] = sm;
-        });
+        steamList.forEach(sm => { if (sm && sm.market) steamMap[sm.market] = sm; });
 
-        // 6. Catálogo completo de 18 mercados de alta liquidez
-        const marketSpecs = [
+        const specs = [
           { key: "home",     group: "1X2",          prob: finalH },
           { key: "draw",     group: "1X2",          prob: finalD },
           { key: "away",     group: "1X2",          prob: finalA },
@@ -2247,27 +2616,26 @@
           { key: "away_o15", group: "Goles Equipo", prob: clamp(pAway15, 0, 1) }
         ];
 
-        const markets = marketSpecs.map(spec => {
-          const odd = getEffectiveOdd(match, spec.key);
-          const evalRes = evaluateMarketEdge(spec.prob, odd);
+        const markets = specs.map(sp => {
+          const odd = getEffectiveOdd(match, sp.key);
+          const evRes = evaluateMarketEdge(sp.prob, odd);
           return {
-            key: spec.key,
-            group: spec.group,
-            name: getMarketLabel(spec.key, match),
-            prob: spec.prob,
-            steam: steamMap[spec.key] || null,
-            ...evalRes
+            key: sp.key,
+            group: sp.group,
+            name: getMarketLabel(sp.key, match),
+            prob: sp.prob,
+            steam: steamMap[sp.key] || null,
+            ...evRes
           };
         });
 
         const valueBets = markets.filter(m => m.isValue).sort((a, b) => b.evPct - a.evPct);
         const marketsWithOdds = markets.filter(m => m.hasOdd).sort((a, b) => b.evPct - a.evPct);
-        const bestOpportunity = valueBets[0] || marketsWithOdds[0] || null;
 
         return {
           match,
-          lambdaH,
-          lambdaA,
+          lambdaH: lamH,
+          lambdaA: lamA,
           eloH,
           eloA,
           restH,
@@ -2276,6 +2644,7 @@
           awayFormStr,
           homeFormIsFallback,
           awayFormIsFallback,
+          anchorInfo,
           raw1X2: { home: rawH, draw: rawD, away: rawA },
           final1X2: { home: finalH, draw: finalD, away: finalA },
           pin1X2,
@@ -2286,12 +2655,12 @@
           topScores: exactScores.slice(0, 5),
           markets,
           valueBets,
-          bestOpportunity
+          bestOpportunity: valueBets[0] || marketsWithOdds[0] || null
         };
       }
 
       /*************************************************************************
-       * 4. HELPERS DE FORMATO Y DOM
+       * 4. HELPERS DE FORMATO Y UI
        *************************************************************************/
       function escapeHtml(str) {
         if (str === null || str === undefined) return "";
@@ -2302,14 +2671,8 @@
           .replace(/"/g, "&quot;");
       }
 
-      function fmtPct(p, dec = 1) {
-        return `${(p * 100).toFixed(dec)}%`;
-      }
-
-      function fmtNum(n, dec = 2) {
-        return Number(n).toFixed(dec);
-      }
-
+      function fmtPct(p, dec = 1) { return `${(p * 100).toFixed(dec)}%`; }
+      function fmtNum(n, dec = 2) { return Number(n).toFixed(dec); }
       function fmtMoney(n) {
         return `$${Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       }
@@ -2318,7 +2681,7 @@
         if (!iso) return "Sin fecha";
         const d = new Date(iso);
         if (isNaN(d.getTime())) return iso;
-        return d.toLocaleString(undefined, {
+        return d.toLocaleString("es-ES", {
           day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit"
         });
       }
@@ -2327,7 +2690,7 @@
         if (!iso) return "--:--";
         const d = new Date(iso);
         if (isNaN(d.getTime())) return "--:--";
-        return d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+        return d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
       }
 
       function shortDataSource(src) {
@@ -2337,11 +2700,8 @@
       }
 
       function renderFormMarkup(formStr, isFallback) {
-        if (isFallback) {
-          return `<span class="no-history-tag">Sin historial</span>`;
-        }
-        const letters = formStr.slice(-5).split("");
-        return `<span class="form-dots">${letters.map(ch => {
+        if (isFallback) return `<span class="no-history-tag">Sin historial</span>`;
+        return `<span class="form-dots">${formStr.slice(-5).split("").map(ch => {
           const cls = ch === "W" ? "W" : ch === "L" ? "L" : "D";
           return `<span class="form-dot ${cls}">${cls}</span>`;
         }).join("")}</span>`;
@@ -2373,6 +2733,11 @@
         document.getElementById("valWeightPin").textContent = `${Math.round(c.weightPin * 100)}%`;
         document.getElementById("cfgRho").value = c.rho.toFixed(2);
         document.getElementById("valRho").textContent = c.rho.toFixed(2);
+
+        const toggle = document.getElementById("btnAutoAnchor");
+        toggle.classList.toggle("active", c.autoAnchor);
+        toggle.setAttribute("aria-checked", String(c.autoAnchor));
+        document.getElementById("pinGlobalField").classList.toggle("dimmed", c.autoAnchor);
       }
 
       function updateSourceBadge() {
@@ -2387,12 +2752,12 @@
           el.innerHTML = `<span class="status-dot"></span><span>JSON MANUAL • ${n} partidos • ${escapeHtml(hhmm)}</span>`;
         } else {
           el.className = "status-badge demo";
-          el.innerHTML = `<span class="status-dot"></span><span>MODO DEMO</span>`;
+          el.innerHTML = `<span class="status-dot"></span><span>DEMO • ${n} partidos</span>`;
         }
       }
 
       /*************************************************************************
-       * 5. FILTRADO Y RENDERIZADO PRINCIPAL
+       * 5. RENDERIZADO DE RADAR Y CARTELERA
        *************************************************************************/
       function renderLeaguePills() {
         const container = document.getElementById("leaguePills");
@@ -2407,24 +2772,22 @@
           state.leagueFilter = "ALL";
         }
 
-        const pills = [
+        const html = [
           `<button type="button" data-league="ALL" class="league-pill ${state.leagueFilter === "ALL" ? "active" : ""}">
             Todas <span class="pill-n">${state.matches.length}</span>
           </button>`
-        ].concat(
-          leagues.map(lg => `
-            <button type="button" data-league="${escapeHtml(lg)}" class="league-pill ${state.leagueFilter === lg ? "active" : ""}">
-              ${escapeHtml(lg)} <span class="pill-n">${counts[lg]}</span>
-            </button>
-          `)
-        );
+        ].concat(leagues.map(lg => `
+          <button type="button" data-league="${escapeHtml(lg)}" class="league-pill ${state.leagueFilter === lg ? "active" : ""}">
+            ${escapeHtml(lg)} <span class="pill-n">${counts[lg]}</span>
+          </button>
+        `)).join("");
 
-        container.innerHTML = pills.join("");
+        container.innerHTML = html;
         container.querySelectorAll(".league-pill").forEach(btn => {
           btn.addEventListener("click", () => {
             state.leagueFilter = btn.dataset.league;
             renderLeaguePills();
-            renderViews();
+            renderMarketViews();
           });
         });
       }
@@ -2447,25 +2810,25 @@
           .map(analyzeMatch);
       }
 
-      function renderViews() {
+      function renderMarketViews() {
         const analyses = getFilteredAnalyses();
-
-        // Recopilar todos los Value Bets
         const radarRows = [];
         let steamMatchCount = 0;
 
         analyses.forEach(a => {
           if (a.steamList.length > 0) steamMatchCount++;
-          a.valueBets.forEach(mkt => {
-            radarRows.push({ analysis: a, market: mkt });
-          });
+          a.valueBets.forEach(mkt => radarRows.push({ analysis: a, market: mkt }));
         });
 
-        // Ordenar Radar según selector
         if (state.sortBy === "date") {
           radarRows.sort((x, y) => {
             const dDiff = new Date(x.analysis.match.date) - new Date(y.analysis.match.date);
             return dDiff !== 0 ? dDiff : y.market.evPct - x.market.evPct;
+          });
+        } else if (state.sortBy === "league") {
+          radarRows.sort((x, y) => {
+            const lDiff = (x.analysis.match.league || "").localeCompare(y.analysis.match.league || "");
+            return lDiff !== 0 ? lDiff : y.market.evPct - x.market.evPct;
           });
         } else {
           radarRows.sort((x, y) => y.market.evPct - x.market.evPct);
@@ -2473,7 +2836,6 @@
 
         const totalStake = radarRows.reduce((acc, r) => acc + r.market.stake, 0);
 
-        // Actualizar KPIs y contadores de pestañas
         document.getElementById("kpiMatches").textContent = analyses.length;
         document.getElementById("kpiValueBets").textContent = radarRows.length;
         document.getElementById("kpiSteam").textContent = steamMatchCount;
@@ -2485,9 +2847,6 @@
         renderScheduleGrid(analyses);
       }
 
-      /**
-       * Renderiza la tabla Radar Global de Value Bets (+EV)
-       */
       function renderRadarTable(radarRows) {
         const tbody = document.getElementById("radarTableBody");
 
@@ -2497,7 +2856,7 @@
               <td colspan="8">
                 <div class="empty-state">
                   <h4>Sin Value Bets con los filtros actuales</h4>
-                  <p style="margin:0;font-size:12.5px;">Prueba bajar el umbral mínimo de EV (${fmtNum(state.config.minEvPct, 1)}%), desactivar "Solo Steam Moves" o abrir cualquier partido en Cartelera Cronológica para probar cuotas manuales.</p>
+                  <p style="margin:0;font-size:12.5px;">Baja el umbral mínimo de EV (${fmtNum(state.config.minEvPct, 1)}%), desactiva "Solo Steam Moves" o abre cualquier partido en Cartelera Cronológica para probar cuotas manuales.</p>
                 </div>
               </td>
             </tr>
@@ -2512,7 +2871,7 @@
             : "";
 
           const evBadge = market.isAnomaly
-            ? `<span class="badge badge-ev-warn">+${fmtNum(market.evPct, 2)}%</span> <span class="badge badge-ev-warn" title="EV >15%: revisar alineaciones/bajas antes de apostar. Stake Kelly amortiguado al 15%.">⚠ Auditar &gt;15%</span>`
+            ? `<span class="badge badge-ev-warn">+${fmtNum(market.evPct, 2)}%</span> <span class="badge badge-ev-warn" title="EV >15%: revisar bajas/alineaciones antes de apostar. Stake Kelly amortiguado.">⚠ Auditar &gt;15%</span>`
             : `<span class="badge badge-ev-pos">+${fmtNum(market.evPct, 2)}%</span>`;
 
           return `
@@ -2523,6 +2882,8 @@
                   <span class="league-tag">${escapeHtml(m.league)}</span>
                   <span>•</span>
                   <span class="mono">${escapeHtml(fmtLocalDateTime(m.date))}</span>
+                  <span class="badge badge-anchor" title="${escapeHtml(analysis.anchorInfo.tag)}">Ancla ${analysis.anchorInfo.shortTag}</span>
+                  ${analysis.steamList.length > 0 && !market.steam ? `<span class="badge badge-steam">🔥 Steam</span>` : ""}
                 </div>
               </td>
               <td>
@@ -2535,9 +2896,7 @@
               <td class="num mono text-secondary">${fmtNum(market.fairOdd, 2)}</td>
               <td class="num">
                 <input
-                  type="number"
-                  step="0.01"
-                  min="1.01"
+                  type="number" step="0.01" min="1.01"
                   value="${market.odd}"
                   class="odd-inline-input radar-odd-input"
                   data-match-id="${escapeHtml(m.id)}"
@@ -2546,13 +2905,12 @@
                 />
               </td>
               <td class="num mono" data-col="ev">${evBadge}</td>
-              <td class="num mono text-sky" data-col="kelly">${fmtNum(market.kellyPct, 2)}%</td>
+              <td class="num mono text-cyan" data-col="kelly">${fmtNum(market.kellyPct, 2)}%</td>
               <td class="num mono text-emerald" style="font-weight:700;" data-col="stake">${fmtMoney(market.stake)}</td>
             </tr>
           `;
         }).join("");
 
-        // Abrir Auditor al hacer clic en fila (ignorando clics en el input de cuota)
         tbody.querySelectorAll("tr.clickable-row").forEach(row => {
           row.addEventListener("click", e => {
             if (e.target.closest("input")) return;
@@ -2560,7 +2918,6 @@
           });
         });
 
-        // Edición inline de cuota en vivo sin perder el foco
         tbody.querySelectorAll(".radar-odd-input").forEach(input => {
           input.addEventListener("click", e => e.stopPropagation());
           input.addEventListener("input", e => {
@@ -2597,33 +2954,21 @@
               kellyCell.textContent = `${fmtNum(mkt.kellyPct, 2)}%`;
               stakeCell.textContent = fmtMoney(mkt.stake);
             }
-
             updateRadarKpisOnly();
           });
-
-          // Al salir del campo, reordenar y filtrar la tabla limpiamente
-          input.addEventListener("change", () => renderViews());
+          input.addEventListener("change", () => renderMarketViews());
         });
       }
 
       function updateRadarKpisOnly() {
         const analyses = getFilteredAnalyses();
-        let vbCount = 0;
-        let totalStake = 0;
-        analyses.forEach(a => {
-          a.valueBets.forEach(mkt => {
-            vbCount++;
-            totalStake += mkt.stake;
-          });
-        });
+        let vbCount = 0, totalStake = 0;
+        analyses.forEach(a => a.valueBets.forEach(mkt => { vbCount++; totalStake += mkt.stake; }));
         document.getElementById("kpiValueBets").textContent = vbCount;
         document.getElementById("kpiStake").textContent = fmtMoney(totalStake);
         document.getElementById("tabRadarCount").textContent = vbCount;
       }
 
-      /**
-       * Renderiza la Cartelera Cronológica (Todos los partidos)
-       */
       function renderScheduleGrid(analyses) {
         const grid = document.getElementById("scheduleGrid");
 
@@ -2637,8 +2982,11 @@
           return;
         }
 
-        // Siempre cronológica (más próximos primero), salvo si el usuario cambió explícitamente orden en esta pestaña
         const ordered = [...analyses].sort((a, b) => {
+          if (state.activeTab === "schedule" && state.sortBy === "league") {
+            const l = (a.match.league || "").localeCompare(b.match.league || "");
+            return l !== 0 ? l : new Date(a.match.date) - new Date(b.match.date);
+          }
           if (state.activeTab === "schedule" && state.sortBy === "ev") {
             const evA = a.bestOpportunity && a.bestOpportunity.hasOdd ? a.bestOpportunity.evPct : -999;
             const evB = b.bestOpportunity && b.bestOpportunity.hasOdd ? b.bestOpportunity.evPct : -999;
@@ -2651,9 +2999,25 @@
           const m = a.match;
           const src = shortDataSource(m.context && m.context.dataSource);
           const hasSteam = a.steamList.length > 0;
-          const pH = (a.final1X2.home * 100).toFixed(0);
-          const pD = (a.final1X2.draw * 100).toFixed(0);
-          const pA = (a.final1X2.away * 100).toFixed(0);
+
+          const quickKeys = [
+            { key: "home", lbl: "1" },
+            { key: "draw", lbl: "X" },
+            { key: "away", lbl: "2" },
+            { key: "over25", lbl: "+2.5" },
+            { key: "under25", lbl: "-2.5" }
+          ];
+
+          const quickCells = quickKeys.map(qk => {
+            const mkt = a.markets.find(x => x.key === qk.key);
+            return `
+              <div class="mc-quick-cell ${mkt && mkt.isValue ? "is-val" : ""}">
+                <span class="mc-quick-lbl">${qk.lbl}</span>
+                <span class="mc-quick-prob">${mkt ? fmtPct(mkt.prob, 0) : "—"}</span>
+                <span class="mc-quick-odd">${mkt && mkt.hasOdd ? `@${fmtNum(mkt.odd, 2)}` : "—"}</span>
+              </div>
+            `;
+          }).join("");
 
           let oppMarkup = `<span class="text-muted">Sin cuotas activas</span>`;
           if (a.valueBets.length > 0) {
@@ -2681,7 +3045,7 @@
                 </div>
                 <div class="mc-badges">
                   ${hasSteam ? `<span class="badge badge-steam">🔥 STEAM</span>` : ""}
-                  <span class="badge ${src.isSoS ? "badge-source-sos" : "badge-source-espn"}">${src.label}</span>
+                  <span class="badge ${src.isSoS ? "badge-source-sos" : "badge-source-espn"}">${src.label} · ${a.anchorInfo.shortTag}</span>
                 </div>
               </div>
 
@@ -2707,24 +3071,13 @@
                       <span class="badge ${a.restA <= 3 ? "badge-rest-tired" : "badge-rest-ok"}">${a.restA}d</span>
                     </div>
                   </div>
-                  <span class="mc-lambda text-sky">λ ${fmtNum(a.lambdaA, 2)}</span>
+                  <span class="mc-lambda text-cyan">λ ${fmtNum(a.lambdaA, 2)}</span>
                 </div>
               </div>
 
-              <div>
-                <div class="mc-probs-bar" title="1X2: ${pH}% / ${pD}% / ${pA}%">
-                  <div style="width:${pH}%"></div>
-                  <div style="width:${pD}%"></div>
-                  <div style="width:${pA}%"></div>
-                </div>
-                <div class="mono" style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);margin-top:4px;">
-                  <span>1: ${pH}%</span><span>X: ${pD}%</span><span>2: ${pA}%</span>
-                </div>
-              </div>
+              <div class="mc-quick-grid">${quickCells}</div>
 
-              <div class="mc-footer">
-                ${oppMarkup}
-              </div>
+              <div class="mc-footer">${oppMarkup}</div>
             </article>
           `;
         }).join("");
@@ -2735,7 +3088,229 @@
       }
 
       /*************************************************************************
-       * 6. MODAL AUDITOR DE PARTIDO (INTERACTIVO EN VIVO)
+       * 6. VISTA 3: AUTO-CALIBRACIÓN (BRIER, ROI & CLV)
+       *************************************************************************/
+      function brier1x2Badge(val) {
+        if (val === null || val === undefined || !isFinite(val)) return { cls: "badge-rest-ok", text: "Pendiente", color: "var(--text-muted)" };
+        if (val < 0.55) return { cls: "badge-ev-pos", text: "Élite", color: "#34d399" };
+        if (val <= 0.62) return { cls: "badge-source-espn", text: "Bueno", color: "#38bdf8" };
+        return { cls: "badge-ev-warn", text: "Calibrando", color: "#fbbf24" };
+      }
+
+      function brierOuBadge(val) {
+        if (val === null || val === undefined || !isFinite(val)) return { cls: "badge-rest-ok", text: "Pendiente", color: "var(--text-muted)" };
+        if (val < 0.23) return { cls: "badge-ev-pos", text: "Élite", color: "#34d399" };
+        if (val <= 0.25) return { cls: "badge-source-espn", text: "Bueno", color: "#38bdf8" };
+        return { cls: "badge-ev-warn", text: "Calibrando", color: "#fbbf24" };
+      }
+
+      function renderCalibrationView() {
+        const data = state.calibrationData || { updatedAt: "", summary: {}, records: [] };
+        const summary = data.summary || {};
+        const global = summary.global || {};
+        const records = Array.isArray(data.records) ? data.records : [];
+
+        const totalTracked = summary.totalTracked ?? records.length;
+        const settled = global.settled ?? records.filter(r => r.status === "settled").length;
+        const pending = summary.pending ?? records.filter(r => r.status === "pending").length;
+
+        document.getElementById("tabCalCount").textContent = `${settled}/${totalTracked}`;
+
+        // 1. KPI Strip
+        const b1 = global.brier1x2;
+        const b2 = global.brierOU25;
+        const b1Meta = brier1x2Badge(b1);
+        const b2Meta = brierOuBadge(b2);
+
+        const simBets = global.simBets || 0;
+        const simWins = global.simWins || 0;
+        const simProfitU = Number(global.simProfitU || 0);
+        const simRoiPct = Number(global.simRoiPct || 0);
+        const avgClv = global.avgClvPct;
+
+        const roiColor = simBets === 0 ? "var(--text-muted)" : (simRoiPct >= 0 ? "#34d399" : "#f87171");
+        const clvColor = (avgClv === null || avgClv === undefined) ? "var(--text-muted)" : (avgClv > 0 ? "#34d399" : "#f87171");
+
+        document.getElementById("calKpiGrid").innerHTML = `
+          <div class="cal-kpi-card">
+            <div class="cal-kpi-top">
+              <span class="cal-kpi-label">Partidos Liquidados</span>
+              <span class="badge ${state.calibrationMode === "live" ? "badge-ev-pos" : "badge-ev-warn"}">${state.calibrationMode === "live" ? "LIVE" : "DEMO"}</span>
+            </div>
+            <div class="cal-kpi-value">${settled}</div>
+            <div class="cal-kpi-sub mono">${settled} liquidados • ${pending} pendientes • ${totalTracked} total</div>
+          </div>
+
+          <div class="cal-kpi-card">
+            <div class="cal-kpi-top">
+              <span class="cal-kpi-label">Brier Score 1X2</span>
+              <span class="badge ${b1Meta.cls}">${b1Meta.text}</span>
+            </div>
+            <div class="cal-kpi-value" style="color:${b1Meta.color};">${b1 !== null && b1 !== undefined ? fmtNum(b1, 4) : "—"}</div>
+            <div class="cal-kpi-sub">Menor es mejor (&lt;0.55 Élite)</div>
+          </div>
+
+          <div class="cal-kpi-card">
+            <div class="cal-kpi-top">
+              <span class="cal-kpi-label">Brier Score O/U 2.5</span>
+              <span class="badge ${b2Meta.cls}">${b2Meta.text}</span>
+            </div>
+            <div class="cal-kpi-value" style="color:${b2Meta.color};">${b2 !== null && b2 !== undefined ? fmtNum(b2, 4) : "—"}</div>
+            <div class="cal-kpi-sub">Menor es mejor (&lt;0.23 Élite)</div>
+          </div>
+
+          <div class="cal-kpi-card">
+            <div class="cal-kpi-top">
+              <span class="cal-kpi-label">ROI Simulado (+EV)</span>
+              <span class="badge ${simProfitU >= 0 ? "badge-ev-pos" : "badge-loss"}">${simProfitU >= 0 ? "+" : ""}${fmtNum(simProfitU, 2)} u</span>
+            </div>
+            <div class="cal-kpi-value" style="color:${roiColor};">${simBets > 0 ? `${simRoiPct >= 0 ? "+" : ""}${fmtNum(simRoiPct, 1)}%` : "—"}</div>
+            <div class="cal-kpi-sub mono">Aciertos: ${simWins}/${simBets} picks</div>
+          </div>
+
+          <div class="cal-kpi-card">
+            <div class="cal-kpi-top">
+              <span class="cal-kpi-label">CLV Promedio vs Pinnacle</span>
+              <span class="badge ${avgClv !== null && avgClv !== undefined && avgClv > 0 ? "badge-ev-pos" : "badge-rest-ok"}">Cierre</span>
+            </div>
+            <div class="cal-kpi-value" style="color:${clvColor};">${avgClv !== null && avgClv !== undefined ? `${avgClv >= 0 ? "+" : ""}${fmtNum(avgClv, 2)}%` : "—"}</div>
+            <div class="cal-kpi-sub">Positivo (&gt;0%) vence al mercado</div>
+          </div>
+        `;
+
+        // 2. Banner cuando aún no hay partidos liquidados
+        document.getElementById("calZeroSettledBanner").classList.toggle("hidden", settled > 0);
+        document.getElementById("calUpdatedTag").textContent = data.updatedAt
+          ? `Actualizado: ${fmtLocalDateTime(data.updatedAt)}`
+          : "";
+
+        // 3. Tabla Rendimiento por Liga
+        const byLeague = summary.byLeague || {};
+        const leagueNames = Object.keys(byLeague).sort();
+        const leagueBody = document.getElementById("calLeagueTableBody");
+
+        if (leagueNames.length === 0) {
+          leagueBody.innerHTML = `
+            <tr>
+              <td colspan="9">
+                <div class="empty-state" style="padding:26px 16px;">
+                  <h4>Aún no hay ligas con partidos liquidados</h4>
+                  <p style="margin:0;font-size:12px;">En cuanto terminen los partidos registrados en el historial, aparecerá aquí el desglose por liga.</p>
+                </div>
+              </td>
+            </tr>
+          `;
+        } else {
+          leagueBody.innerHTML = leagueNames.map(lg => {
+            const g = byLeague[lg];
+            const bm1 = brier1x2Badge(g.brier1x2);
+            const bm2 = brierOuBadge(g.brierOU25);
+            const prof = Number(g.simProfitU || 0);
+            const roi = Number(g.simRoiPct || 0);
+            const clv = g.avgClvPct;
+            return `
+              <tr>
+                <td style="font-weight:700;color:#fff;">${escapeHtml(lg)}</td>
+                <td class="num mono">${g.settled}</td>
+                <td class="num mono" style="color:${bm1.color};font-weight:700;">${g.brier1x2 !== null ? fmtNum(g.brier1x2, 4) : "—"}</td>
+                <td class="num mono" style="color:${bm2.color};font-weight:700;">${g.brierOU25 !== null ? fmtNum(g.brierOU25, 4) : "—"}</td>
+                <td class="num mono">${g.simBets}</td>
+                <td class="num mono">${g.simWins}</td>
+                <td class="num mono ${prof >= 0 ? "text-emerald" : "text-danger"}" style="font-weight:700;">${prof >= 0 ? "+" : ""}${fmtNum(prof, 2)} u</td>
+                <td class="num mono ${roi >= 0 ? "text-emerald" : "text-danger"}" style="font-weight:700;">${g.simBets > 0 ? `${roi >= 0 ? "+" : ""}${fmtNum(roi, 1)}%` : "—"}</td>
+                <td class="num mono ${clv !== null && clv !== undefined ? (clv > 0 ? "text-emerald" : "text-danger") : "text-muted"}">${clv !== null && clv !== undefined ? `${clv >= 0 ? "+" : ""}${fmtNum(clv, 2)}%` : "—"}</td>
+              </tr>
+            `;
+          }).join("");
+        }
+
+        // 4. Tabla Historial de Predicciones
+        const q = state.calSearch.trim().toLowerCase();
+        const filteredRecords = records.filter(r => {
+          if (state.calFilter === "settled" && r.status !== "settled") return false;
+          if (state.calFilter === "pending" && r.status !== "pending") return false;
+          if (state.calFilter === "picks" && (!Array.isArray(r.picks) || r.picks.length === 0)) return false;
+          if (q) {
+            const hay = `${r.homeTeam} ${r.awayTeam} ${r.league}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const recBody = document.getElementById("calRecordsTableBody");
+        if (filteredRecords.length === 0) {
+          recBody.innerHTML = `
+            <tr>
+              <td colspan="8">
+                <div class="empty-state" style="padding:30px 16px;">
+                  <h4>Sin registros con el filtro seleccionado</h4>
+                </div>
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        recBody.innerHTML = filteredRecords.map(r => {
+          const pr = r.pred || {};
+          const closing = r.closingOdds || {};
+          const anchorPct = typeof pr.pinnacleWeight === "number" ? `${Math.round(pr.pinnacleWeight * 100)}%` : "—";
+          const picks = Array.isArray(r.picks) ? r.picks : [];
+
+          const picksHtml = picks.length === 0
+            ? `<span class="text-muted" style="font-size:11.5px;">Sin pick +EV</span>`
+            : picks.map(pk => {
+                const cOdd = closing[pk.market];
+                const closeStr = isValidOdd(Number(cOdd)) ? ` → ${fmtNum(cOdd, 2)}` : "";
+                const clvStr = pk.clvPct !== null && pk.clvPct !== undefined
+                  ? `<span class="mono ${pk.clvPct > 0 ? "text-emerald" : "text-danger"}">CLV ${pk.clvPct >= 0 ? "+" : ""}${fmtNum(pk.clvPct, 1)}%</span>`
+                  : "";
+                let resBadge = `<span class="badge badge-rest-ok">EV +${fmtNum(pk.evPct, 1)}%</span>`;
+                if (typeof pk.won === "boolean") {
+                  resBadge = pk.won
+                    ? `<span class="badge badge-ev-pos">W +${fmtNum(pk.profitU, 2)}u</span>`
+                    : `<span class="badge badge-loss">L ${fmtNum(pk.profitU, 2)}u</span>`;
+                }
+                return `
+                  <div class="cal-pick-line">
+                    <span class="badge badge-market" style="font-size:10.5px;padding:1px 6px;">${escapeHtml(getShortMarketCode(pk.market))}</span>
+                    <span class="mono text-secondary">@${fmtNum(pk.oddsTaken, 2)}${closeStr}</span>
+                    ${clvStr}
+                    ${resBadge}
+                  </div>
+                `;
+              }).join("");
+
+          const isSettled = r.status === "settled";
+          const b1MetaRow = brier1x2Badge(r.brier1x2);
+
+          return `
+            <tr>
+              <td>
+                <div class="match-title-cell">${escapeHtml(r.homeTeam)} <span class="text-muted">vs</span> ${escapeHtml(r.awayTeam)}</div>
+                <div class="match-meta-cell"><span class="league-tag">${escapeHtml(r.league)}</span></div>
+              </td>
+              <td class="mono text-secondary" style="font-size:11.5px;white-space:nowrap;">${escapeHtml(fmtLocalDateTime(r.date))}</td>
+              <td class="num"><span class="badge badge-anchor">${anchorPct}</span></td>
+              <td class="mono" style="font-size:11.5px;white-space:nowrap;">
+                <span class="text-emerald">${fmtPct(pr.pHome || 0, 0)}</span> /
+                <span class="text-secondary">${fmtPct(pr.pDraw || 0, 0)}</span> /
+                <span class="text-cyan">${fmtPct(pr.pAway || 0, 0)}</span>
+                <span class="text-muted"> · +2.5:</span> <strong>${fmtPct(pr.pOver25 || 0, 0)}</strong>
+              </td>
+              <td>${picksHtml}</td>
+              <td class="num mono" style="font-weight:800;color:#fff;">${isSettled && r.finalScore ? escapeHtml(r.finalScore) : "—"}</td>
+              <td class="num mono" style="color:${b1MetaRow.color};font-weight:700;">${isSettled && r.brier1x2 !== undefined ? fmtNum(r.brier1x2, 4) : "—"}</td>
+              <td class="num">
+                <span class="badge ${isSettled ? "badge-ev-pos" : "badge-ev-warn"}">${isSettled ? "Liquidado" : "Pendiente"}</span>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      /*************************************************************************
+       * 7. MODAL AUDITOR DE PARTIDO
        *************************************************************************/
       function openAuditor(matchId) {
         const match = state.matches.find(m => m.id === matchId);
@@ -2750,7 +3325,7 @@
         state.auditorMatchId = null;
         document.getElementById("auditorModal").classList.add("hidden");
         document.body.style.overflow = "";
-        renderViews();
+        renderMarketViews();
       }
 
       function renderAuditorContent(match) {
@@ -2760,20 +3335,19 @@
         const injListH = (match.context && Array.isArray(match.context.homeInjuriesList)) ? match.context.homeInjuriesList : [];
         const injListA = (match.context && Array.isArray(match.context.awayInjuriesList)) ? match.context.awayInjuriesList : [];
 
-        // Cabecera del Auditor
         document.getElementById("auditorHeaderContent").innerHTML = `
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-bottom:5px;font-size:11.5px;">
             <span class="league-tag">${escapeHtml(match.league)}</span>
             <span class="text-muted">•</span>
             <span class="mono text-secondary">${escapeHtml(fmtLocalDateTime(match.date))}</span>
             <span class="badge ${src.isSoS ? "badge-source-sos" : "badge-source-espn"}">${escapeHtml(match.context && match.context.dataSource ? match.context.dataSource : src.label)}</span>
+            <span class="badge badge-anchor">${escapeHtml(a.anchorInfo.tag)}</span>
           </div>
           <h2 id="auditorTitle" style="margin:0;font-size:19px;font-weight:800;color:#fff;letter-spacing:-0.01em;">
             ${escapeHtml(match.homeTeam)} <span class="text-muted" style="font-weight:400;">vs</span> ${escapeHtml(match.awayTeam)}
           </h2>
         `;
 
-        // Banner Steam Moves
         const steamBannerHtml = a.steamList.length > 0 ? `
           <div class="steam-banner">
             ${a.steamList.map(sm => `
@@ -2785,16 +3359,11 @@
           </div>
         ` : "";
 
-        // Cuerpo completo del Auditor
         document.getElementById("auditorBody").innerHTML = `
           ${steamBannerHtml}
 
-          <!-- Resumen de Lambdas, Elo, Forma y Descanso -->
-          <div id="auditorSummaryBlock">
-            ${buildAuditorSummaryHtml(a)}
-          </div>
+          <div id="auditorSummaryBlock">${buildAuditorSummaryHtml(a)}</div>
 
-          <!-- Sliders en vivo de Ajuste por Bajas / Rotación -->
           <div class="sub-box">
             <div class="sub-box-title">
               <span>Ajuste en Vivo por Bajas / Rotación (Alineaciones Confirmadas)</span>
@@ -2820,16 +3389,15 @@
             </div>
           </div>
 
-          <!-- Tabla Completa de Mercados de Alta Liquidez + Calculadora de Cuota en Vivo -->
           <div class="panel-card" style="box-shadow:none;">
             <div class="panel-header" style="padding:11px 14px;">
               <div>
                 <h3 class="panel-title" style="font-size:13.5px;">Mercados de Alta Liquidez &amp; Calculadora de Cuota en Vivo</h3>
-                <p class="panel-subtitle" style="font-size:11.5px;">Escribe la cuota de tu casa de apuestas en cualquier fila para calcular EV%, Kelly% y Stake$ al instante.</p>
+                <p class="panel-subtitle" style="font-size:11.5px;">Escribe la cuota de tu casa de apuestas en cualquier fila para calcular EV%, Kelly% y Stake ($) al instante.</p>
               </div>
               <button id="btnResetAuditorOdds" type="button" class="btn btn-ghost" style="min-height:28px;padding:4px 10px;font-size:11px;">Restaurar cuotas JSON</button>
             </div>
-            <div class="table-scroll">
+            <div class="auditor-markets-scroll">
               <table class="quant-table" style="min-width:680px;">
                 <thead>
                   <tr>
@@ -2842,17 +3410,12 @@
                     <th class="num">Stake ($)</th>
                   </tr>
                 </thead>
-                <tbody id="auditorMarketsBody">
-                  ${buildAuditorMarketsRowsHtml(a)}
-                </tbody>
+                <tbody id="auditorMarketsBody">${buildAuditorMarketsRowsHtml(a)}</tbody>
               </table>
             </div>
           </div>
 
-          <!-- Bloque compacto inferior: Top 5 Marcadores Exactos + Comparativa Modelo vs Pinnacle Sin Vig -->
-          <div id="auditorBottomGrid" class="auditor-grid-2">
-            ${buildAuditorBottomHtml(a)}
-          </div>
+          <div id="auditorBottomGrid" class="auditor-grid-2">${buildAuditorBottomHtml(a)}</div>
         `;
 
         bindAuditorInteractions(match);
@@ -2868,7 +3431,7 @@
             <div class="divider-v"></div>
             <div class="lambda-stat">
               <span class="lbl">λ Visita</span>
-              <span class="num text-sky">${fmtNum(a.lambdaA, 2)}</span>
+              <span class="num text-cyan">${fmtNum(a.lambdaA, 2)}</span>
             </div>
             <div class="divider-v"></div>
             <div class="lambda-stat">
@@ -2882,7 +3445,7 @@
                 ${renderFormMarkup(a.homeFormStr, a.homeFormIsFallback)}
               </div>
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                <span><strong class="text-sky">V:</strong> Elo <span class="mono">${a.eloA}</span> · ${a.restA}d desc.</span>
+                <span><strong class="text-cyan">V:</strong> Elo <span class="mono">${a.eloA}</span> · ${a.restA}d desc.</span>
                 ${renderFormMarkup(a.awayFormStr, a.awayFormIsFallback)}
               </div>
             </div>
@@ -2890,12 +3453,21 @@
         `;
       }
 
+      function formatEvCellHtml(mkt) {
+        if (!mkt.hasOdd) return `<span class="text-muted">—</span>`;
+        if (mkt.isAnomaly) {
+          return `<span class="badge badge-ev-warn">+${fmtNum(mkt.evPct, 2)}%</span> <span class="badge badge-ev-warn">⚠ Auditar &gt;15%</span>`;
+        }
+        if (mkt.isValue) {
+          return `<span class="badge badge-ev-pos">+${fmtNum(mkt.evPct, 2)}%</span>`;
+        }
+        const cls = mkt.evPct >= 0 ? "text-secondary" : "text-danger";
+        return `<span class="${cls}">${mkt.evPct >= 0 ? "+" : ""}${fmtNum(mkt.evPct, 2)}%</span>`;
+      }
+
       function buildAuditorMarketsRowsHtml(a) {
         return a.markets.map(mkt => {
-          const steamTag = mkt.steam
-            ? ` <span class="badge badge-steam">🔥 ${mkt.steam.dropPct}%</span>`
-            : "";
-
+          const steamTag = mkt.steam ? ` <span class="badge badge-steam">🔥 ${mkt.steam.dropPct}%</span>` : "";
           return `
             <tr data-aud-mkt="${escapeHtml(mkt.key)}" class="${mkt.isValue ? "value-row" : ""}">
               <td>
@@ -2909,10 +3481,7 @@
               <td class="num mono text-secondary" data-aud-col="fair">${fmtNum(mkt.fairOdd, 2)}</td>
               <td class="num">
                 <input
-                  type="number"
-                  step="0.01"
-                  min="1.01"
-                  placeholder="—"
+                  type="number" step="0.01" min="1.01" placeholder="—"
                   value="${mkt.hasOdd ? mkt.odd : ""}"
                   data-aud-odd="${escapeHtml(mkt.key)}"
                   class="odd-inline-input auditor-odd-input"
@@ -2920,23 +3489,11 @@
                 />
               </td>
               <td class="num mono" data-aud-col="ev">${formatEvCellHtml(mkt)}</td>
-              <td class="num mono ${mkt.hasOdd && mkt.kellyPct > 0 ? "text-sky" : "text-muted"}" data-aud-col="kelly">${mkt.hasOdd ? `${fmtNum(mkt.kellyPct, 2)}%` : "—"}</td>
+              <td class="num mono ${mkt.hasOdd && mkt.kellyPct > 0 ? "text-cyan" : "text-muted"}" data-aud-col="kelly">${mkt.hasOdd ? `${fmtNum(mkt.kellyPct, 2)}%` : "—"}</td>
               <td class="num mono ${mkt.isValue ? "text-emerald" : "text-secondary"}" style="font-weight:700;" data-aud-col="stake">${mkt.hasOdd ? fmtMoney(mkt.stake) : "—"}</td>
             </tr>
           `;
         }).join("");
-      }
-
-      function formatEvCellHtml(mkt) {
-        if (!mkt.hasOdd) return `<span class="text-muted">—</span>`;
-        if (mkt.isAnomaly) {
-          return `<span class="badge badge-ev-warn">+${fmtNum(mkt.evPct, 2)}%</span> <span class="badge badge-ev-warn">⚠ Auditar</span>`;
-        }
-        if (mkt.isValue) {
-          return `<span class="badge badge-ev-pos">+${fmtNum(mkt.evPct, 2)}%</span>`;
-        }
-        const cls = mkt.evPct >= 0 ? "text-secondary" : "text-danger";
-        return `<span class="${cls}">${mkt.evPct >= 0 ? "+" : ""}${fmtNum(mkt.evPct, 2)}%</span>`;
       }
 
       function buildAuditorBottomHtml(a) {
@@ -2958,15 +3515,13 @@
         const pinA = a.pin1X2 ? fmtPct(a.pin1X2.away, 1) : "—";
         const pinO = a.ouAnchor ? fmtPct(a.ouAnchor.over25, 1) : "—";
         const pinU = a.ouAnchor ? fmtPct(a.ouAnchor.under25, 1) : "—";
-        const ouSrcNote = a.ouAnchor
-          ? `${a.ouAnchor.source} (Vig ${fmtNum(a.ouAnchor.vigPct, 1)}%)`
-          : "Sin ancla de mercado";
+        const ouSrcNote = a.ouAnchor ? `${a.ouAnchor.source} (Vig ${fmtNum(a.ouAnchor.vigPct, 1)}%)` : "Sin ancla de mercado";
 
         return `
           <div class="sub-box">
             <div class="sub-box-title">
               <span>Top 5 Marcadores Exactos (Dixon-Coles)</span>
-              <span class="mono" style="color:#c084fc;">ρ=${state.config.rho.toFixed(2)}</span>
+              <span class="mono" style="color:var(--purple);">ρ=${state.config.rho.toFixed(2)}</span>
             </div>
             ${topScoresHtml}
           </div>
@@ -2974,7 +3529,7 @@
           <div class="sub-box">
             <div class="sub-box-title">
               <span>Modelo vs Pinnacle Sin Vig</span>
-              <span class="mono" style="color:var(--amber);">${Math.round(state.config.weightPin * 100)}% ancla</span>
+              <span class="mono" style="color:var(--amber);">${escapeHtml(a.anchorInfo.shortTag)} activa</span>
             </div>
             <table class="comp-table mono">
               <thead>
@@ -3002,7 +3557,7 @@
                   <td>Visita (2)</td>
                   <td>${fmtPct(a.raw1X2.away, 1)}</td>
                   <td class="text-amber">${pinA}</td>
-                  <td class="text-sky" style="font-weight:700;">${fmtPct(a.final1X2.away, 1)}</td>
+                  <td class="text-cyan" style="font-weight:700;">${fmtPct(a.final1X2.away, 1)}</td>
                 </tr>
                 <tr>
                   <td>Más 2.5</td>
@@ -3026,9 +3581,6 @@
         `;
       }
 
-      /**
-       * Actualiza las métricas dentro del Auditor sin destruir los inputs/sliders activos
-       */
       function refreshAuditorDynamicBlocks(match) {
         const a = analyzeMatch(match);
         document.getElementById("auditorSummaryBlock").innerHTML = buildAuditorSummaryHtml(a);
@@ -3043,7 +3595,7 @@
           row.querySelector('[data-aud-col="ev"]').innerHTML = formatEvCellHtml(mkt);
 
           const kCell = row.querySelector('[data-aud-col="kelly"]');
-          kCell.className = `num mono ${mkt.hasOdd && mkt.kellyPct > 0 ? "text-sky" : "text-muted"}`;
+          kCell.className = `num mono ${mkt.hasOdd && mkt.kellyPct > 0 ? "text-cyan" : "text-muted"}`;
           kCell.textContent = mkt.hasOdd ? `${fmtNum(mkt.kellyPct, 2)}%` : "—";
 
           const sCell = row.querySelector('[data-aud-col="stake"]');
@@ -3102,9 +3654,9 @@
       }
 
       /*************************************************************************
-       * 7. CARGA DE DATOS (AUTO-FETCH, ARCHIVO Y MODAL JSON)
+       * 8. CARGA EN PARALELO (partidos_hoy.json + historial_calibracion.json)
        *************************************************************************/
-      function applyDataset(parsed, mode) {
+      function applyMatchesDataset(parsed, mode) {
         const list = Array.isArray(parsed)
           ? parsed
           : (parsed && Array.isArray(parsed.matches) ? parsed.matches : null);
@@ -3134,28 +3686,55 @@
 
         updateSourceBadge();
         renderLeaguePills();
-        renderViews();
+        renderMarketViews();
       }
 
-      async function fetchLiveJson(notify = false) {
+      async function fetchAllLiveJson(notify = false) {
         const icon = document.getElementById("reloadIcon");
         icon.classList.add("spinning");
-        try {
-          const res = await fetch(`./partidos_hoy.json?t=${Date.now()}`, { cache: "no-store" });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
-          const list = Array.isArray(data) ? data : data.matches;
-          if (!Array.isArray(list) || list.length === 0) {
-            throw new Error("partidos_hoy.json está vacío");
+        const ts = Date.now();
+
+        const [matchesRes, calRes] = await Promise.allSettled([
+          fetch(`./partidos_hoy.json?t=${ts}`, { cache: "no-store" }).then(r => {
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.json();
+          }),
+          fetch(`./historial_calibracion.json?t=${ts}`, { cache: "no-store" }).then(r => {
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.json();
+          })
+        ]);
+
+        // 1. Procesar partidos_hoy.json
+        if (matchesRes.status === "fulfilled") {
+          try {
+            applyMatchesDataset(matchesRes.value, "live");
+          } catch {
+            applyMatchesDataset(JSON.parse(JSON.stringify(DEMO_MATCHES_PAYLOAD)), "demo");
           }
-          applyDataset(data, "live");
-          if (notify) showToast(`LIVE JSON recargado: ${list.length} partidos.`, "success");
-        } catch (err) {
-          applyDataset(JSON.parse(JSON.stringify(DEMO_PAYLOAD)), "demo");
-          if (notify) showToast(`No se encontró partidos_hoy.json (${err.message}). Cargado Modo Demo.`, "warn");
-        } finally {
-          setTimeout(() => icon.classList.remove("spinning"), 350);
+        } else {
+          applyMatchesDataset(JSON.parse(JSON.stringify(DEMO_MATCHES_PAYLOAD)), "demo");
         }
+
+        // 2. Procesar historial_calibracion.json
+        if (calRes.status === "fulfilled" && calRes.value && Array.isArray(calRes.value.records)) {
+          state.calibrationData = calRes.value;
+          state.calibrationMode = "live";
+        } else {
+          state.calibrationData = JSON.parse(JSON.stringify(DEMO_CALIBRATION_PAYLOAD));
+          state.calibrationMode = "demo";
+        }
+        renderCalibrationView();
+
+        if (notify) {
+          if (state.sourceMode === "live") {
+            showToast(`LIVE JSON recargado: ${state.matches.length} partidos y calibración sincronizados.`, "success");
+          } else {
+            showToast("Sin archivos JSON locales. Mostrando datos DEMO offline.", "warn");
+          }
+        }
+
+        setTimeout(() => icon.classList.remove("spinning"), 350);
       }
 
       function handleFileUpload(file) {
@@ -3164,7 +3743,7 @@
         reader.onload = e => {
           try {
             const parsed = JSON.parse(e.target.result);
-            applyDataset(parsed, "manual");
+            applyMatchesDataset(parsed, "manual");
             showToast(`Archivo cargado: ${state.matches.length} partidos.`, "success");
           } catch (err) {
             showToast(`Error en el JSON: ${err.message}`, "error");
@@ -3175,36 +3754,50 @@
       }
 
       /*************************************************************************
-       * 8. ENLACE DE EVENTOS E INICIALIZACIÓN
+       * 9. NAVEGACIÓN Y EVENTOS
        *************************************************************************/
       function switchTab(tab) {
         state.activeTab = tab;
         const isRadar = tab === "radar";
+        const isSched = tab === "schedule";
+        const isCal = tab === "calibration";
 
         document.getElementById("tabRadar").classList.toggle("active", isRadar);
         document.getElementById("tabRadar").setAttribute("aria-selected", String(isRadar));
-        document.getElementById("tabSchedule").classList.toggle("active", !isRadar);
-        document.getElementById("tabSchedule").setAttribute("aria-selected", String(!isRadar));
+        document.getElementById("tabSchedule").classList.toggle("active", isSched);
+        document.getElementById("tabSchedule").setAttribute("aria-selected", String(isSched));
+        document.getElementById("tabCalibration").classList.toggle("active", isCal);
+        document.getElementById("tabCalibration").setAttribute("aria-selected", String(isCal));
 
         document.getElementById("viewRadar").classList.toggle("hidden", !isRadar);
-        document.getElementById("viewSchedule").classList.toggle("hidden", isRadar);
+        document.getElementById("viewSchedule").classList.toggle("hidden", !isSched);
+        document.getElementById("viewCalibration").classList.toggle("hidden", !isCal);
 
-        // Orden natural por pestaña (EV en Radar, Fecha en Cartelera)
-        state.sortBy = isRadar ? "ev" : "date";
-        document.getElementById("sortSelect").value = state.sortBy;
-        renderViews();
+        document.getElementById("marketFiltersContainer").classList.toggle("hidden", isCal);
+        document.getElementById("marketKpiStrip").classList.toggle("hidden", isCal);
+
+        if (isRadar) {
+          state.sortBy = "ev";
+          document.getElementById("sortSelect").value = "ev";
+          renderMarketViews();
+        } else if (isSched) {
+          state.sortBy = "date";
+          document.getElementById("sortSelect").value = "date";
+          renderMarketViews();
+        } else {
+          renderCalibrationView();
+        }
       }
 
       function initEvents() {
         syncParamsInputsFromConfig();
 
-        // Parámetros globales (con persistencia en localStorage)
         const onParamChange = () => {
           saveConfig();
-          renderViews();
+          renderMarketViews();
           if (state.auditorMatchId) {
             const m = state.matches.find(x => x.id === state.auditorMatchId);
-            if (m) refreshAuditorDynamicBlocks(m);
+            if (m) renderAuditorContent(m);
           }
         };
 
@@ -3241,6 +3834,10 @@
           const v = Number(e.target.value);
           state.config.weightPin = v / 100;
           document.getElementById("valWeightPin").textContent = `${v}%`;
+          if (state.config.autoAnchor) {
+            state.config.autoAnchor = false;
+            syncParamsInputsFromConfig();
+          }
           onParamChange();
         });
 
@@ -3251,34 +3848,62 @@
           onParamChange();
         });
 
-        // Toggle barra de parámetros
+        const toggleAutoAnchor = () => {
+          state.config.autoAnchor = !state.config.autoAnchor;
+          syncParamsInputsFromConfig();
+          onParamChange();
+        };
+        const btnAuto = document.getElementById("btnAutoAnchor");
+        btnAuto.addEventListener("click", toggleAutoAnchor);
+        btnAuto.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleAutoAnchor(); }
+        });
+
         document.getElementById("btnToggleParams").addEventListener("click", () => {
           document.getElementById("paramsStrip").classList.toggle("hidden");
         });
 
-        // Pestañas y filtros
+        // Pestañas
         document.getElementById("tabRadar").addEventListener("click", () => switchTab("radar"));
         document.getElementById("tabSchedule").addEventListener("click", () => switchTab("schedule"));
+        document.getElementById("tabCalibration").addEventListener("click", () => switchTab("calibration"));
 
+        // Filtros Radar / Cartelera
         document.getElementById("searchTeam").addEventListener("input", e => {
           state.searchQuery = e.target.value;
-          renderViews();
+          renderMarketViews();
         });
 
         document.getElementById("sortSelect").addEventListener("change", e => {
           state.sortBy = e.target.value;
-          renderViews();
+          renderMarketViews();
         });
 
         document.getElementById("btnOnlySteam").addEventListener("click", e => {
           state.onlySteam = !state.onlySteam;
           e.currentTarget.classList.toggle("active", state.onlySteam);
           e.currentTarget.setAttribute("aria-pressed", String(state.onlySteam));
-          renderViews();
+          renderMarketViews();
         });
 
-        // Acciones Header: Recargar, Subir y Drag & Drop
-        document.getElementById("btnReload").addEventListener("click", () => fetchLiveJson(true));
+        // Filtros Auto-Calibración
+        document.querySelectorAll("#calStatusFilters [data-cal-filter]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.calFilter = btn.dataset.calFilter;
+            document.querySelectorAll("#calStatusFilters [data-cal-filter]").forEach(b => {
+              b.classList.toggle("active", b === btn);
+            });
+            renderCalibrationView();
+          });
+        });
+
+        document.getElementById("calSearchInput").addEventListener("input", e => {
+          state.calSearch = e.target.value;
+          renderCalibrationView();
+        });
+
+        // Acciones Header
+        document.getElementById("btnReload").addEventListener("click", () => fetchAllLiveJson(true));
 
         const fileInput = document.getElementById("jsonFileInput");
         document.getElementById("btnUpload").addEventListener("click", () => fileInput.click());
@@ -3304,21 +3929,18 @@
           if (f) handleFileUpload(f);
         });
 
-        // Modal Auditor: cierres
+        // Modales
         const audModal = document.getElementById("auditorModal");
         document.getElementById("btnCloseAuditor").addEventListener("click", closeAuditor);
-        audModal.addEventListener("click", e => {
-          if (e.target === audModal) closeAuditor();
-        });
+        audModal.addEventListener("click", e => { if (e.target === audModal) closeAuditor(); });
 
-        // Modal Pegar JSON
         const jsonModal = document.getElementById("jsonModal");
         const jsonTextarea = document.getElementById("jsonTextarea");
         const jsonErr = document.getElementById("jsonErrorBox");
 
         const openJsonModal = () => {
           jsonErr.classList.add("hidden");
-          jsonTextarea.value = JSON.stringify(state.rawPayload || DEMO_PAYLOAD, null, 2);
+          jsonTextarea.value = JSON.stringify(state.rawPayload || DEMO_MATCHES_PAYLOAD, null, 2);
           jsonModal.classList.remove("hidden");
           document.body.style.overflow = "hidden";
         };
@@ -3330,15 +3952,13 @@
         document.getElementById("btnPasteJson").addEventListener("click", openJsonModal);
         document.getElementById("btnCloseJsonModal").addEventListener("click", closeJsonModal);
         document.getElementById("btnCancelJson").addEventListener("click", closeJsonModal);
-        jsonModal.addEventListener("click", e => {
-          if (e.target === jsonModal) closeJsonModal();
-        });
+        jsonModal.addEventListener("click", e => { if (e.target === jsonModal) closeJsonModal(); });
 
         document.getElementById("btnApplyJson").addEventListener("click", () => {
           try {
             jsonErr.classList.add("hidden");
             const parsed = JSON.parse(jsonTextarea.value);
-            applyDataset(parsed, "manual");
+            applyMatchesDataset(parsed, "manual");
             closeJsonModal();
             showToast(`JSON aplicado: ${state.matches.length} partidos recalculados.`, "success");
           } catch (err) {
@@ -3368,12 +3988,11 @@
         });
 
         document.getElementById("btnLoadDemoJson").addEventListener("click", () => {
-          jsonTextarea.value = JSON.stringify(DEMO_PAYLOAD, null, 2);
+          jsonTextarea.value = JSON.stringify(DEMO_MATCHES_PAYLOAD, null, 2);
           jsonErr.classList.add("hidden");
-          showToast('Dataset Demo cargado en el editor. Pulsa "Aplicar y Recalcular".', "info");
+          showToast('Dataset Demo cargado. Pulsa "Aplicar y Recalcular".', "info");
         });
 
-        // Tecla Escape cierra modales abiertos
         document.addEventListener("keydown", e => {
           if (e.key !== "Escape") return;
           if (!audModal.classList.contains("hidden")) closeAuditor();
@@ -3383,7 +4002,7 @@
 
       document.addEventListener("DOMContentLoaded", () => {
         initEvents();
-        fetchLiveJson(false);
+        fetchAllLiveJson(false);
       });
     })();
   </script>
