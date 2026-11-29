@@ -35,5 +35,5 @@ jobs:
         run: |
           git config user.name "QuantFutbol Bot"
           git config user.email "bot@quantfutbol.local"
-          git add partidos_hoy.json
+          git add partidos_hoy.json historial_calibracion.json
           git diff --quiet && git diff --staged --quiet || (git commit -m "Actualización automática de partidos" && git push)
