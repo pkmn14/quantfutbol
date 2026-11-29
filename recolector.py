@@ -488,3 +488,260 @@ def construir_metricas_espn(nombre_equipo, es_local, tabla_espn, hist_espn, form
 
     info = buscar_equipo(nombre_equipo, tabla_espn)
     partidos = buscar_equipo(nombre_equipo, hist_espn) or []
+    forma_directa = buscar_equipo(nombre_equipo, formas_espn)
+
+    # 1. Goles de temporada + ajuste suave de xG sintético
+    if info and info["pj"] > 0:
+        gf_raw = info["gf_pg"] * (ratio_sede ** 0.35)
+        ga_raw = info["ga_pg"] * ((1.0 / ratio_sede) ** 0.35)
+        gf_final = round((gf_raw * info["pj"] + 2.5 * base_gf) / (info["pj"] + 2.5), 2)
+        ga_final = round((ga_raw * info["pj"] + 2.5 * base_ga) / (info["pj"] + 2.5), 2)
+        # xG sintético más conservador (regresión mayor hacia la media + winsorización reciente)
+        xg_final = round((gf_raw * info["pj"] + 4.5 * base_gf) / (info["pj"] + 4.5), 2)
+        xga_final = round((ga_raw * info["pj"] + 4.5 * base_ga) / (info["pj"] + 4.5), 2)
+        pseudo_elo = round(1380 + (info["ppg"] * 115) + (info["gd_pg"] * 45))
+    else:
+        gf_final, ga_final = base_gf, base_ga
+        xg_final, xga_final = base_gf, base_ga
+        pseudo_elo = 1550
+
+    # Si tenemos partidos recientes reales en ESPN, mezclamos su señal winsorizada en xG
+    if len(partidos) >= 3:
+        gf_rec = sum(soft_cap_goles(p["gf"]) for p in partidos[:5]) / min(5, len(partidos))
+        ga_rec = sum(soft_cap_goles(p["ga"]) for p in partidos[:5]) / min(5, len(partidos))
+        xg_final = round(0.70 * xg_final + 0.30 * (gf_rec * (ratio_sede ** 0.25)), 2)
+        xga_final = round(0.70 * xga_final + 0.30 * (ga_rec * ((1.0 / ratio_sede) ** 0.25)), 2)
+
+    # 2. Días reales de descanso y racha real
+    rest_days = 5
+    form_str = ""
+    if partidos:
+        try:
+            dt_hoy = datetime.fromisoformat(fecha_partido_iso.replace("Z", "+00:00"))
+            dt_ult = datetime.fromisoformat(partidos[0]["date"].replace("Z", "+00:00"))
+            rest_days = max(1, min(14, (dt_hoy - dt_ult).days))
+        except Exception:
+            pass
+        ult5 = ["W" if p["gf"] > p["ga"] else ("L" if p["gf"] < p["ga"] else "D") for p in partidos[:5]]
+        form_str = "".join(reversed(ult5))
+
+    if not form_str and forma_directa:
+        form_str = forma_directa
+    if not form_str:
+        form_str = "DDDDD"
+
+    pts_5 = sum(3 if c == "W" else 1 if c == "D" else 0 for c in form_str)
+    form_score = round(pts_5 / (len(form_str) * 3), 2)
+
+    return {
+        "gf": gf_final, "ga": ga_final,
+        "xg": xg_final, "xga": xga_final,
+        "form_str": form_str, "form_score": form_score,
+        "rest_days": rest_days, "pseudo_elo": pseudo_elo,
+        "source": "ESPN",
+    }
+
+
+# ==========================================
+# 4. OPEN-METEO + CLUB ELO
+# ==========================================
+def obtener_factor_clima(ciudad, fecha_iso):
+    if not ciudad or not fecha_iso:
+        return 1.0
+    ciudad_limpia = ciudad.split(",")[0].strip()
+    if ciudad_limpia not in CACHE_CIUDADES:
+        try:
+            r = requests.get("https://geocoding-api.open-meteo.com/v1/search", params={"name": ciudad_limpia, "count": 1}, timeout=10)
+            res = r.json().get("results", [])
+            CACHE_CIUDADES[ciudad_limpia] = (res[0]["latitude"], res[0]["longitude"]) if res else None
+        except Exception:
+            CACHE_CIUDADES[ciudad_limpia] = None
+
+    coords = CACHE_CIUDADES[ciudad_limpia]
+    if not coords:
+        return 1.0
+    try:
+        dt_utc = datetime.fromisoformat(fecha_iso.replace("Z", "+00:00")).astimezone(timezone.utc)
+        hora_obj, dia = dt_utc.strftime("%Y-%m-%dT%H:00"), dt_utc.strftime("%Y-%m-%d")
+        r = requests.get(
+            "https://api.open-meteo.com/v1/forecast",
+            params={"latitude": coords[0], "longitude": coords[1], "hourly": "temperature_2m,precipitation,wind_speed_10m", "timezone": "UTC", "start_date": dia, "end_date": dia},
+            timeout=10,
+        )
+        hourly = r.json().get("hourly", {})
+        tiempos = hourly.get("time", [])
+        if hora_obj in tiempos:
+            idx = tiempos.index(hora_obj)
+            temp, lluvia, viento = hourly["temperature_2m"][idx], hourly["precipitation"][idx], hourly["wind_speed_10m"][idx]
+            factor = 1.0
+            if lluvia >= 4.0: factor -= 0.08
+            elif lluvia >= 1.0: factor -= 0.04
+            if viento >= 35.0: factor -= 0.06
+            elif viento >= 22.0: factor -= 0.03
+            if temp >= 33.0 or temp <= 2.0: factor -= 0.03
+            return round(max(0.84, factor), 2)
+    except Exception:
+        pass
+    return 1.0
+
+
+def obtener_tabla_elo(fecha_str):
+    elo_map = {}
+    try:
+        r = requests.get(f"http://api.clubelo.com/{fecha_str}", timeout=15)
+        if r.status_code == 200:
+            for row in csv.DictReader(io.StringIO(r.text)):
+                if row.get("Club") and row.get("Elo"):
+                    elo_map[row["Club"].strip()] = round(float(row["Elo"]))
+    except Exception:
+        pass
+    return elo_map
+
+
+def buscar_elo(nombre_equipo, elo_map):
+    if not elo_map:
+        return None
+    match = difflib.get_close_matches(nombre_equipo, elo_map.keys(), n=1, cutoff=0.6)
+    return elo_map[match[0]] if match else None
+
+
+# ==========================================
+# 5. FLUJO PRINCIPAL
+# ==========================================
+def main():
+    ahora_utc = datetime.now(timezone.utc)
+    limite_utc = ahora_utc + timedelta(hours=HORAS_ADELANTO)
+    hoy = ahora_utc.strftime("%Y-%m-%d")
+    print(f"Iniciando QuantFutbol V3 desde {hoy} (+{HORAS_ADELANTO}h)")
+
+    prev_odds_map = cargar_cuotas_previas("partidos_hoy.json")
+    elo_map = obtener_tabla_elo(hoy)
+
+    # Pools globales para que equipos de Copas hereden su historial doméstico real
+    global_fd_hist, global_fd_ratings = {}, {}
+    global_espn_tablas, global_espn_hist, global_espn_formas, global_espn_ciudades = {}, {}, {}, {}
+
+    partidos_salida = []
+
+    for cfg in LIGAS_OBJETIVO:
+        eventos = obtener_eventos_y_cuotas(cfg["odds_key"], ahora_utc, limite_utc)
+        if not eventos:
+            continue
+
+        fd_hist, fd_ratings, avg_liga_fd = obtener_historial_football_data(cfg["fd_code"])
+        espn_tablas = obtener_standings_espn(cfg["espn"])
+        espn_recientes, espn_ciudades, espn_formas = obtener_recientes_y_ciudades_espn(cfg["espn"], ahora_utc)
+
+        # Alimentar pools globales
+        global_fd_hist.update(fd_hist)
+        global_fd_ratings.update(fd_ratings)
+        global_espn_tablas.update(espn_tablas)
+        for k, v in espn_recientes.items():
+            global_espn_hist.setdefault(k, []).extend(v)
+            global_espn_hist[k].sort(key=lambda x: x["date"], reverse=True)
+        global_espn_formas.update(espn_formas)
+        global_espn_ciudades.update(espn_ciudades)
+
+        for ev in eventos:
+            ev_id = str(ev["id"])
+            home_name, away_name = ev["home_team"], ev["away_team"]
+            fecha_iso = ev["commence_time"]
+            print(f"  Procesando: {home_name} vs {away_name} ({cfg['nombre']})...")
+
+            # Prioridad 1: Football-Data de esta liga -> Prioridad 2: Pool doméstico -> Prioridad 3: ESPN
+            hist_h = buscar_equipo(home_name, fd_hist) or buscar_equipo(home_name, global_fd_hist)
+            hist_a = buscar_equipo(away_name, fd_hist) or buscar_equipo(away_name, global_fd_hist)
+
+            if hist_h and len(hist_h) >= 4:
+                stats_h = calcular_desde_historial(
+                    hist_h, True, fecha_iso, cfg["avg_h"], cfg["avg_a"],
+                    fd_ratings or global_fd_ratings, avg_liga_fd,
+                )
+            else:
+                stats_h = construir_metricas_espn(
+                    home_name, True,
+                    espn_tablas or global_espn_tablas,
+                    espn_recientes if buscar_equipo(home_name, espn_recientes) else global_espn_hist,
+                    espn_formas if buscar_equipo(home_name, espn_formas) else global_espn_formas,
+                    fecha_iso, cfg["avg_h"], cfg["avg_a"],
+                )
+
+            if hist_a and len(hist_a) >= 4:
+                stats_a = calcular_desde_historial(
+                    hist_a, False, fecha_iso, cfg["avg_h"], cfg["avg_a"],
+                    fd_ratings or global_fd_ratings, avg_liga_fd,
+                )
+            else:
+                stats_a = construir_metricas_espn(
+                    away_name, False,
+                    espn_tablas or global_espn_tablas,
+                    espn_recientes if buscar_equipo(away_name, espn_recientes) else global_espn_hist,
+                    espn_formas if buscar_equipo(away_name, espn_formas) else global_espn_formas,
+                    fecha_iso, cfg["avg_h"], cfg["avg_a"],
+                )
+
+            cuotas, steam_moves = extraer_cuotas_evento(ev, prev_odds_map.get(ev_id, {}))
+            ciudad = buscar_equipo(home_name, espn_ciudades) or buscar_equipo(home_name, global_espn_ciudades) or ""
+            weather_factor = obtener_factor_clima(ciudad, fecha_iso)
+
+            elo_h = buscar_elo(home_name, elo_map)
+            elo_a = buscar_elo(away_name, elo_map)
+            if elo_h is None or elo_a is None:
+                elo_h, elo_a = stats_h["pseudo_elo"], stats_a["pseudo_elo"]
+
+            partidos_salida.append({
+                "id": ev_id,
+                "league": cfg["nombre"],
+                "date": fecha_iso,
+                "homeTeam": home_name,
+                "awayTeam": away_name,
+                "stats": {
+                    "homeGoalsFor": stats_h["gf"],
+                    "homeGoalsAgainst": stats_h["ga"],
+                    "homeXG": stats_h["xg"],
+                    "homeXGA": stats_h["xga"],
+                    "awayGoalsFor": stats_a["gf"],
+                    "awayGoalsAgainst": stats_a["ga"],
+                    "awayXG": stats_a["xg"],
+                    "awayXGA": stats_a["xga"],
+                    "leagueAvgHome": cfg["avg_h"],
+                    "leagueAvgAway": cfg["avg_a"],
+                },
+                "context": {
+                    "homeElo": elo_h,
+                    "awayElo": elo_a,
+                    "homeForm": stats_h["form_str"],
+                    "awayForm": stats_a["form_str"],
+                    "homeFormScore": stats_h["form_score"],
+                    "awayFormScore": stats_a["form_score"],
+                    "homeRestDays": stats_h["rest_days"],
+                    "awayRestDays": stats_a["rest_days"],
+                    "homeInjuryImpact": 0.0,
+                    "awayInjuryImpact": 0.0,
+                    "homeInjuriesList": [],
+                    "awayInjuriesList": [],
+                    "weatherFactor": weather_factor,
+                    "steamMoves": steam_moves,
+                    "dataSource": f"{stats_h['source']} / {stats_a['source']}",
+                },
+                "odds": cuotas,
+            })
+
+    # Orden cronológico (más próximos primero) y recorte a los 30 más cercanos
+    partidos_salida.sort(key=lambda x: x["date"])
+    partidos_salida = partidos_salida[:MAX_PARTIDOS_DIA]
+
+    salida = {
+        "updatedAt": ahora_utc.isoformat(),
+        "date": hoy,
+        "matches": partidos_salida,
+    }
+
+    with open("partidos_hoy.json", "w", encoding="utf-8") as fp:
+        json.dump(salida, fp, ensure_ascii=False, indent=2)
+
+    print(f"\nListo. Guardados {len(partidos_salida)} partidos en partidos_hoy.json")
+
+
+if __name__ == "__main__":
+    main()
