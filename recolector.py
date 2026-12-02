@@ -115,18 +115,23 @@ def clamp(val, minimo, maximo):
 # ==========================================
 # CLIENTE SPORTAPI (COPA ARGENTINA + SUDAMÉRICA)
 # ==========================================
-def sportapi_get(rutas, params=None):
+SPORTAPI_BASES = [
+    "https://api.sportapi.ai/api/v1",
+    "https://sportapi.ai/api/v1",
+]
+
+
+def sportapi_get(ruta, params=None):
     if not SPORTAPI_KEY:
         return None
     headers = {
         "Authorization": f"Bearer {SPORTAPI_KEY}",
         "X-Api-Key": SPORTAPI_KEY,
-        "x-rapidapi-key": SPORTAPI_KEY,
         "Accept": "application/json",
     }
     ultimo_status = None
-    for ruta in rutas:
-        url = f"{SPORTAPI_BASE}{ruta}"
+    for base in SPORTAPI_BASES:
+        url = f"{base}{ruta}"
         try:
             r = requests.get(url, headers=headers, params=params or {}, timeout=15)
             ultimo_status = r.status_code
@@ -134,8 +139,7 @@ def sportapi_get(rutas, params=None):
                 return r.json()
         except Exception as e:
             ultimo_status = str(e)
-    if ultimo_status and ultimo_status != 200:
-        print(f"  [Aviso SportAPI] {rutas[0]} -> Status {ultimo_status}")
+    print(f"  [Aviso SportAPI] {ruta} -> Status {ultimo_status}")
     return None
 
 
@@ -144,12 +148,12 @@ def extraer_lista_eventos_sportapi(payload):
         return []
     if isinstance(payload, list):
         return payload
-    for clave in ("events", "matches", "data", "results", "fixtures"):
+    for clave in ("data", "events", "matches", "fixtures", "results", "leagues", "competitions"):
         val = payload.get(clave)
         if isinstance(val, list):
             return val
         if isinstance(val, dict):
-            for sub in ("events", "matches", "items"):
+            for sub in ("data", "events", "matches", "fixtures", "items"):
                 if isinstance(val.get(sub), list):
                     return val[sub]
     return []
@@ -159,7 +163,7 @@ def parsear_fecha_sportapi(ev):
     ts = ev.get("startTimestamp") or ev.get("timestamp")
     if isinstance(ts, (int, float)) and ts > 1_000_000_000:
         return datetime.fromtimestamp(ts, tz=timezone.utc).isoformat().replace("+00:00", "Z")
-    raw = ev.get("commence_time") or ev.get("date") or ev.get("start_time") or ev.get("utcDate") or ""
+    raw = ev.get("commence_time") or ev.get("date") or ev.get("start_time") or ev.get("utcDate") or ev.get("starting_at") or ""
     if raw:
         try:
             dt = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
@@ -190,7 +194,7 @@ def parsear_goles_sa(val):
 
 
 def obtener_datos_sportapi(ahora_utc):
-    """Descarga partidos programados (+4 días) y recientes (-20 días) desde SportAPI."""
+    """Descubre ligas argentinas en SportAPI y descarga sus partidos próximos y recientes."""
     if not SPORTAPI_KEY:
         print("  [SportAPI] Sin SPORTAPI_KEY configurada; usando respaldo ESPN.")
         return [], {}, {}
@@ -199,78 +203,72 @@ def obtener_datos_sportapi(ahora_utc):
     historial_sa = {}
     ciudades_sa = {}
 
-    # 1. Cartelera próxima (hoy + 4 días)
-    for offset in range(0, 5):
-        dia_str = (ahora_utc + timedelta(days=offset)).strftime("%Y-%m-%d")
-        payload = sportapi_get(
-            [f"/events/scheduled/{dia_str}", "/events/scheduled", "/matches"],
-            params={"date": dia_str},
-        )
-        for ev in extraer_lista_eventos_sportapi(payload):
-            torneo_obj = ev.get("tournament") or ev.get("league") or ev.get("competition") or {}
-            torneo_nom = torneo_obj.get("name", "") if isinstance(torneo_obj, dict) else str(torneo_obj)
-            pais_obj = torneo_obj.get("category") or torneo_obj.get("country") or {}
-            pais_nom = pais_obj.get("name", "") if isinstance(pais_obj, dict) else str(pais_obj)
+    # 1. Consultar catálogo de ligas en SportAPI (1 sola llamada)
+    payload_ligas = None
+    for ruta_ligas in ("/leagues", "/football/leagues", "/competitions", "/tournaments"):
+        payload_ligas = sportapi_get(ruta_ligas, params={"sport": "football"})
+        if payload_ligas:
+            break
 
+    ligas_lista = extraer_lista_eventos_sportapi(payload_ligas)
+    if not ligas_lista:
+        print("  [SportAPI] No se pudo leer el catálogo de ligas (revisa ruta o key en sportapi.ai).")
+        return [], {}, {}
+
+    ligas_arg = []
+    for lg in ligas_lista:
+        nombre = str(lg.get("name") or lg.get("title") or "")
+        pais = str((lg.get("country") or {}).get("name") if isinstance(lg.get("country"), dict) else lg.get("country") or "")
+        texto = normalizar(f"{nombre} {pais}")
+        if "argentina" in texto and ("copa" in texto or "profesional" in texto or "primera" in texto):
+            lg_id = lg.get("id") or lg.get("league_id")
+            if lg_id:
+                ligas_arg.append((lg_id, nombre))
+
+    print(f"  [SportAPI] Ligas argentinas detectadas: {ligas_arg}")
+
+    # 2. Descargar fixtures/resultados solo de esas ligas
+    limite_utc = ahora_utc + timedelta(hours=HORAS_ADELANTO)
+    for lg_id, lg_nombre in ligas_arg:
+        payload_ev = None
+        for ruta_ev in (f"/leagues/{lg_id}/fixtures", f"/leagues/{lg_id}/matches", f"/football/leagues/{lg_id}/events", "/fixtures"):
+            payload_ev = sportapi_get(ruta_ev, params={"league_id": lg_id})
+            if payload_ev:
+                break
+
+        for ev in extraer_lista_eventos_sportapi(payload_ev):
             h_name = parsear_nombre_equipo_sa(ev.get("homeTeam") or ev.get("home_team") or ev.get("home"))
             a_name = parsear_nombre_equipo_sa(ev.get("awayTeam") or ev.get("away_team") or ev.get("away"))
             fecha_iso = parsear_fecha_sportapi(ev)
             if not h_name or not a_name or not fecha_iso:
                 continue
 
-            status_raw = str((ev.get("status") or {}).get("type") if isinstance(ev.get("status"), dict) else ev.get("status") or "").lower()
-            if status_raw in ("finished", "ft", "ended", "completed"):
+            try:
+                dt_ev = datetime.fromisoformat(fecha_iso.replace("Z", "+00:00"))
+            except Exception:
                 continue
 
-            venue = ev.get("venue") or {}
-            ciudad = ""
-            if isinstance(venue, dict):
-                ciudad = venue.get("city", {}).get("name", "") if isinstance(venue.get("city"), dict) else str(venue.get("city") or "")
-            if ciudad:
-                ciudades_sa[h_name] = ciudad
-
-            # Extraer cuotas si SportAPI las incluye en el evento
-            odds_sa = ev.get("odds") or {}
-            cuotas_extra = {
-                "home": float(odds_sa.get("home") or odds_sa.get("1") or 0),
-                "draw": float(odds_sa.get("draw") or odds_sa.get("X") or 0),
-                "away": float(odds_sa.get("away") or odds_sa.get("2") or 0),
-                "over25": float(odds_sa.get("over25") or odds_sa.get("over_2_5") or 0),
-                "under25": float(odds_sa.get("under25") or odds_sa.get("under_2_5") or 0),
-            }
-
-            eventos_proximos.append({
-                "id": f"sa_{ev.get('id') or abs(hash(h_name + a_name + fecha_iso))}",
-                "tournament": f"{torneo_nom} {pais_nom}".strip(),
-                "commence_time": fecha_iso,
-                "home_team": h_name,
-                "away_team": a_name,
-                "venue_city": ciudad,
-                "sa_odds": cuotas_extra,
-            })
-
-    # 2. Resultados recientes (últimos 20 días) para enriquecer rachas y descansos de Argentina/Copas
-    for offset in range(1, 21):
-        dia_str = (ahora_utc - timedelta(days=offset)).strftime("%Y-%m-%d")
-        payload = sportapi_get(
-            [f"/events/scheduled/{dia_str}", "/events/finished", "/matches"],
-            params={"date": dia_str, "status": "finished"},
-        )
-        for ev in extraer_lista_eventos_sportapi(payload):
-            h_name = parsear_nombre_equipo_sa(ev.get("homeTeam") or ev.get("home_team") or ev.get("home"))
-            a_name = parsear_nombre_equipo_sa(ev.get("awayTeam") or ev.get("away_team") or ev.get("away"))
             gh = parsear_goles_sa(ev.get("homeScore") or ev.get("home_score") or (ev.get("score") or {}).get("home"))
             ga = parsear_goles_sa(ev.get("awayScore") or ev.get("away_score") or (ev.get("score") or {}).get("away"))
-            fecha_iso = parsear_fecha_sportapi(ev)
-            if not h_name or not a_name or gh is None or ga is None or not fecha_iso:
-                continue
+            status_raw = str((ev.get("status") or {}).get("type") if isinstance(ev.get("status"), dict) else ev.get("status") or "").lower()
 
-            reg_h = {"date": fecha_iso, "es_local": True, "gf": gh, "ga": ga, "rival": a_name}
-            reg_a = {"date": fecha_iso, "es_local": False, "gf": ga, "ga": gh, "rival": h_name}
-            for equipo, reg in ((h_name, reg_h), (a_name, reg_a)):
-                lista = historial_sa.setdefault(equipo, [])
-                if not any(x["date"] == fecha_iso for x in lista):
-                    lista.append(reg)
+            if gh is not None and ga is not None and (dt_ev < ahora_utc or status_raw in ("finished", "ft", "ended", "completed")):
+                reg_h = {"date": fecha_iso, "es_local": True, "gf": gh, "ga": ga, "rival": a_name}
+                reg_a = {"date": fecha_iso, "es_local": False, "gf": ga, "ga": gh, "rival": h_name}
+                for eq, reg in ((h_name, reg_h), (a_name, reg_a)):
+                    lista = historial_sa.setdefault(eq, [])
+                    if not any(x["date"] == fecha_iso for x in lista):
+                        lista.append(reg)
+            elif ahora_utc < dt_ev <= limite_utc:
+                eventos_proximos.append({
+                    "id": f"sa_{ev.get('id') or abs(hash(h_name + a_name + fecha_iso))}",
+                    "tournament": lg_nombre,
+                    "commence_time": fecha_iso,
+                    "home_team": h_name,
+                    "away_team": a_name,
+                    "venue_city": "",
+                    "sa_odds": {},
+                })
 
     for k in historial_sa:
         historial_sa[k].sort(key=lambda x: x["date"], reverse=True)
