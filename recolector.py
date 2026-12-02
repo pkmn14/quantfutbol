@@ -11,28 +11,32 @@ from datetime import datetime, timezone, timedelta
 import requests
 
 # ==========================================
-# CONFIGURACIÓN PRINCIPAL (QUANTFUTBOL V4)
+# CONFIGURACIÓN PRINCIPAL (QUANTFUTBOL V5)
 # ==========================================
 ODDS_API_KEY = os.environ.get("ODDS_API_KEY", "")
 FOOTBALL_DATA_KEY = os.environ.get("FOOTBALL_DATA_KEY", "")
+SPORTAPI_KEY = os.environ.get("SPORTAPI_KEY", "")
+SPORTAPI_BASE = "https://api.sportapi.ai/api/v1/football"
 
-MAX_PARTIDOS_DIA = 30
+MAX_PARTIDOS_DIA = 35
 HORAS_ADELANTO = 96  # Próximas 96 horas (4 días)
 HISTORIAL_FILE = "historial_calibracion.json"
 
+# Ligas domésticas primero para alimentar el pool de estadísticas de las Copas
 LIGAS_OBJETIVO = [
-    # --- SUDAMÉRICA (DOMÉSTICAS) ---
-    {"nombre": "Liga Profesional Argentina", "odds_key": "soccer_argentina_primera_division", "fd_code": None,  "espn": "arg.1",                 "avg_h": 1.28, "avg_a": 0.94},
-    {"nombre": "Brasileirão Serie A",        "odds_key": "soccer_brazil_campeonato",          "fd_code": "BSA", "espn": "bra.1",                 "avg_h": 1.48, "avg_a": 1.02},
-    # --- EUROPA (DOMÉSTICAS) ---
-    {"nombre": "Premier League",             "odds_key": "soccer_epl",                        "fd_code": "PL",  "espn": "eng.1",                 "avg_h": 1.62, "avg_a": 1.32},
-    {"nombre": "LaLiga",                     "odds_key": "soccer_spain_la_liga",              "fd_code": "PD",  "espn": "esp.1",                 "avg_h": 1.48, "avg_a": 1.12},
-    {"nombre": "Serie A",                    "odds_key": "soccer_italy_serie_a",              "fd_code": "SA",  "espn": "ita.1",                 "avg_h": 1.45, "avg_a": 1.15},
-    {"nombre": "Bundesliga",                 "odds_key": "soccer_germany_bundesliga",         "fd_code": "BL1", "espn": "ger.1",                 "avg_h": 1.75, "avg_a": 1.38},
+    # --- SUDAMÉRICA ---
+    {"nombre": "Liga Profesional Argentina", "odds_key": "soccer_argentina_primera_division", "fd_code": None,  "espn": "arg.1",                 "sportapi_query": "Liga Profesional",   "avg_h": 1.28, "avg_a": 0.94},
+    {"nombre": "Copa Argentina",             "odds_key": "soccer_argentina_copa",             "fd_code": None,  "espn": "arg.copa",              "sportapi_query": "Copa Argentina",     "avg_h": 1.32, "avg_a": 0.92},
+    {"nombre": "Brasileirão Serie A",        "odds_key": "soccer_brazil_campeonato",          "fd_code": "BSA", "espn": "bra.1",                 "sportapi_query": None,                 "avg_h": 1.48, "avg_a": 1.02},
+    # --- EUROPA ---
+    {"nombre": "Premier League",             "odds_key": "soccer_epl",                        "fd_code": "PL",  "espn": "eng.1",                 "sportapi_query": None,                 "avg_h": 1.62, "avg_a": 1.32},
+    {"nombre": "LaLiga",                     "odds_key": "soccer_spain_la_liga",              "fd_code": "PD",  "espn": "esp.1",                 "sportapi_query": None,                 "avg_h": 1.48, "avg_a": 1.12},
+    {"nombre": "Serie A",                    "odds_key": "soccer_italy_serie_a",              "fd_code": "SA",  "espn": "ita.1",                 "sportapi_query": None,                 "avg_h": 1.45, "avg_a": 1.15},
+    {"nombre": "Bundesliga",                 "odds_key": "soccer_germany_bundesliga",         "fd_code": "BL1", "espn": "ger.1",                 "sportapi_query": None,                 "avg_h": 1.75, "avg_a": 1.38},
     # --- COPAS INTERNACIONALES ---
-    {"nombre": "UEFA Europa League",         "odds_key": "soccer_uefa_europa_league",         "fd_code": None,  "espn": "uefa.europa",           "avg_h": 1.62, "avg_a": 1.24},
-    {"nombre": "Champions League",           "odds_key": "soccer_uefa_champs_league",         "fd_code": "CL",  "espn": "uefa.champions",        "avg_h": 1.68, "avg_a": 1.30},
-    {"nombre": "Copa Libertadores",          "odds_key": "soccer_conmebol_copa_libertadores", "fd_code": None,  "espn": "conmebol.libertadores", "avg_h": 1.50, "avg_a": 0.95},
+    {"nombre": "UEFA Europa League",         "odds_key": "soccer_uefa_europa_league",         "fd_code": None,  "espn": "uefa.europa",           "sportapi_query": "Europa League",      "avg_h": 1.62, "avg_a": 1.24},
+    {"nombre": "Champions League",           "odds_key": "soccer_uefa_champs_league",         "fd_code": "CL",  "espn": "uefa.champions",        "sportapi_query": None,                 "avg_h": 1.68, "avg_a": 1.30},
+    {"nombre": "Copa Libertadores",          "odds_key": "soccer_conmebol_copa_libertadores", "fd_code": None,  "espn": "conmebol.libertadores", "sportapi_query": "Copa Libertadores",  "avg_h": 1.50, "avg_a": 0.95},
 ]
 
 HEADERS_FD = {"X-Auth-Token": FOOTBALL_DATA_KEY}
@@ -42,7 +46,7 @@ CACHE_CIUDADES = {}
 STOP_WORDS = {
     "fc", "cf", "sc", "ec", "ac", "ca", "cd", "rc", "rcd", "ud", "sd",
     "sv", "vfb", "vfl", "tsg", "afc", "club", "de", "del", "la", "el",
-    "ba", "sp", "rj", "mg", "rs", "pr", "ce", "pe", "go", "es",
+    "ba", "sp", "rj", "mg", "rs", "pr", "ce", "pe", "go", "es", "atletico",
 }
 
 
@@ -110,10 +114,171 @@ def clamp(val, minimo, maximo):
 
 
 # ==========================================
+# CLIENTE SPORTAPI (COPA ARGENTINA + SUDAMÉRICA)
+# ==========================================
+def sportapi_get(rutas, params=None):
+    if not SPORTAPI_KEY:
+        return None
+    headers = {
+        "Authorization": f"Bearer {SPORTAPI_KEY}",
+        "X-Api-Key": SPORTAPI_KEY,
+        "Accept": "application/json",
+    }
+    for ruta in rutas:
+        url = f"{SPORTAPI_BASE}{ruta}"
+        try:
+            r = requests.get(url, headers=headers, params=params or {}, timeout=15)
+            if r.status_code == 200:
+                return r.json()
+        except Exception:
+            continue
+    return None
+
+
+def extraer_lista_eventos_sportapi(payload):
+    if not payload:
+        return []
+    if isinstance(payload, list):
+        return payload
+    for clave in ("events", "matches", "data", "results", "fixtures"):
+        val = payload.get(clave)
+        if isinstance(val, list):
+            return val
+        if isinstance(val, dict):
+            for sub in ("events", "matches", "items"):
+                if isinstance(val.get(sub), list):
+                    return val[sub]
+    return []
+
+
+def parsear_fecha_sportapi(ev):
+    ts = ev.get("startTimestamp") or ev.get("timestamp")
+    if isinstance(ts, (int, float)) and ts > 1_000_000_000:
+        return datetime.fromtimestamp(ts, tz=timezone.utc).isoformat().replace("+00:00", "Z")
+    raw = ev.get("commence_time") or ev.get("date") or ev.get("start_time") or ev.get("utcDate") or ""
+    if raw:
+        try:
+            dt = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            return dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+        except Exception:
+            pass
+    return ""
+
+
+def parsear_nombre_equipo_sa(obj):
+    if isinstance(obj, str):
+        return obj.strip()
+    if isinstance(obj, dict):
+        return (obj.get("name") or obj.get("displayName") or obj.get("shortName") or "").strip()
+    return ""
+
+
+def parsear_goles_sa(val):
+    if isinstance(val, (int, float)):
+        return int(val)
+    if isinstance(val, dict):
+        for k in ("current", "display", "normaltime", "fullTime", "total", "score"):
+            if isinstance(val.get(k), (int, float)):
+                return int(val[k])
+    return None
+
+
+def obtener_datos_sportapi(ahora_utc):
+    """Descarga partidos programados (+4 días) y recientes (-20 días) desde SportAPI."""
+    if not SPORTAPI_KEY:
+        print("  [SportAPI] Sin SPORTAPI_KEY configurada; usando respaldo ESPN.")
+        return [], {}, {}
+
+    eventos_proximos = []
+    historial_sa = {}
+    ciudades_sa = {}
+
+    # 1. Cartelera próxima (hoy + 4 días)
+    for offset in range(0, 5):
+        dia_str = (ahora_utc + timedelta(days=offset)).strftime("%Y-%m-%d")
+        payload = sportapi_get(
+            [f"/events/scheduled/{dia_str}", "/events/scheduled", "/matches"],
+            params={"date": dia_str},
+        )
+        for ev in extraer_lista_eventos_sportapi(payload):
+            torneo_obj = ev.get("tournament") or ev.get("league") or ev.get("competition") or {}
+            torneo_nom = torneo_obj.get("name", "") if isinstance(torneo_obj, dict) else str(torneo_obj)
+            pais_obj = torneo_obj.get("category") or torneo_obj.get("country") or {}
+            pais_nom = pais_obj.get("name", "") if isinstance(pais_obj, dict) else str(pais_obj)
+
+            h_name = parsear_nombre_equipo_sa(ev.get("homeTeam") or ev.get("home_team") or ev.get("home"))
+            a_name = parsear_nombre_equipo_sa(ev.get("awayTeam") or ev.get("away_team") or ev.get("away"))
+            fecha_iso = parsear_fecha_sportapi(ev)
+            if not h_name or not a_name or not fecha_iso:
+                continue
+
+            status_raw = str((ev.get("status") or {}).get("type") if isinstance(ev.get("status"), dict) else ev.get("status") or "").lower()
+            if status_raw in ("finished", "ft", "ended", "completed"):
+                continue
+
+            venue = ev.get("venue") or {}
+            ciudad = ""
+            if isinstance(venue, dict):
+                ciudad = venue.get("city", {}).get("name", "") if isinstance(venue.get("city"), dict) else str(venue.get("city") or "")
+            if ciudad:
+                ciudades_sa[h_name] = ciudad
+
+            # Extraer cuotas si SportAPI las incluye en el evento
+            odds_sa = ev.get("odds") or {}
+            cuotas_extra = {
+                "home": float(odds_sa.get("home") or odds_sa.get("1") or 0),
+                "draw": float(odds_sa.get("draw") or odds_sa.get("X") or 0),
+                "away": float(odds_sa.get("away") or odds_sa.get("2") or 0),
+                "over25": float(odds_sa.get("over25") or odds_sa.get("over_2_5") or 0),
+                "under25": float(odds_sa.get("under25") or odds_sa.get("under_2_5") or 0),
+            }
+
+            eventos_proximos.append({
+                "id": f"sa_{ev.get('id') or abs(hash(h_name + a_name + fecha_iso))}",
+                "tournament": f"{torneo_nom} {pais_nom}".strip(),
+                "commence_time": fecha_iso,
+                "home_team": h_name,
+                "away_team": a_name,
+                "venue_city": ciudad,
+                "sa_odds": cuotas_extra,
+            })
+
+    # 2. Resultados recientes (últimos 20 días) para enriquecer rachas y descansos de Argentina/Copas
+    for offset in range(1, 21):
+        dia_str = (ahora_utc - timedelta(days=offset)).strftime("%Y-%m-%d")
+        payload = sportapi_get(
+            [f"/events/scheduled/{dia_str}", "/events/finished", "/matches"],
+            params={"date": dia_str, "status": "finished"},
+        )
+        for ev in extraer_lista_eventos_sportapi(payload):
+            h_name = parsear_nombre_equipo_sa(ev.get("homeTeam") or ev.get("home_team") or ev.get("home"))
+            a_name = parsear_nombre_equipo_sa(ev.get("awayTeam") or ev.get("away_team") or ev.get("away"))
+            gh = parsear_goles_sa(ev.get("homeScore") or ev.get("home_score") or (ev.get("score") or {}).get("home"))
+            ga = parsear_goles_sa(ev.get("awayScore") or ev.get("away_score") or (ev.get("score") or {}).get("away"))
+            fecha_iso = parsear_fecha_sportapi(ev)
+            if not h_name or not a_name or gh is None or ga is None or not fecha_iso:
+                continue
+
+            reg_h = {"date": fecha_iso, "es_local": True, "gf": gh, "ga": ga, "rival": a_name}
+            reg_a = {"date": fecha_iso, "es_local": False, "gf": ga, "ga": gh, "rival": h_name}
+            for equipo, reg in ((h_name, reg_h), (a_name, reg_a)):
+                lista = historial_sa.setdefault(equipo, [])
+                if not any(x["date"] == fecha_iso for x in lista):
+                    lista.append(reg)
+
+    for k in historial_sa:
+        historial_sa[k].sort(key=lambda x: x["date"], reverse=True)
+
+    print(f"  [SportAPI] {len(eventos_proximos)} eventos próximos y {len(historial_sa)} equipos con historial reciente.")
+    return eventos_proximos, historial_sa, ciudades_sa
+
+
+# ==========================================
 # MOTOR DIXON-COLES EN PYTHON (PARA CALIBRACIÓN)
 # ==========================================
 def calcular_prediccion_modelo(match_obj):
-    """Replica el motor Dixon-Coles + Ancla Pinnacle para registrar y calibrar predicciones."""
     st = match_obj["stats"]
     ctx = match_obj["context"]
     odds = match_obj["odds"]
@@ -121,7 +286,6 @@ def calcular_prediccion_modelo(match_obj):
     w_xg = 0.65
     w_form = 0.20
     rho = -0.10
-    # Ancla dinámica: 55% Pinnacle en ligas solo ESPN (Argentina/Copas), 30% en Football-Data (SoS)
     w_pin = ctx.get("recommendedPinnacleWeight", 0.30)
 
     avg_h = max(0.5, st["leagueAvgHome"])
@@ -135,26 +299,22 @@ def calcular_prediccion_modelo(match_obj):
     lam_h = (h_att / avg_h) * (a_def / avg_h) * avg_h
     lam_a = (a_att / avg_a) * (h_def / avg_a) * avg_a
 
-    # Ajuste Elo exponencial suave
     elo_diff = clamp(ctx["homeElo"] - ctx["awayElo"], -400, 400)
     elo_mult = math.exp(elo_diff / 1200.0)
     lam_h *= elo_mult
     lam_a /= elo_mult
 
-    # Guardián de Forma Neutra para "DDDDD"
     h_f = 0.5 if ctx["homeForm"] == "DDDDD" else ctx["homeFormScore"]
     a_f = 0.5 if ctx["awayForm"] == "DDDDD" else ctx["awayFormScore"]
     lam_h *= (1.0 + w_form * (h_f - 0.5) * 0.45)
     lam_a *= (1.0 + w_form * (a_f - 0.5) * 0.45)
 
-    # Fatiga y clima
     if ctx["homeRestDays"] <= 3: lam_h *= 0.94
     if ctx["awayRestDays"] <= 3: lam_a *= 0.94
     wf = ctx.get("weatherFactor", 1.0)
     lam_h = clamp(lam_h * wf, 0.20, 4.50)
     lam_a = clamp(lam_a * wf, 0.20, 4.50)
 
-    # Matriz Dixon-Coles 0..9
     p_home = p_draw = p_away = p_over25 = 0.0
     total_mass = 0.0
     matriz = []
@@ -179,7 +339,6 @@ def calcular_prediccion_modelo(match_obj):
         if (i + j) >= 3: p_over25 += pn
     p_under25 = 1.0 - p_over25
 
-    # Ancla Pinnacle Sin Vig (1X2)
     ph, pd, pa = odds.get("pinnacle_home", 0), odds.get("pinnacle_draw", 0), odds.get("pinnacle_away", 0)
     if ph > 1.01 and pd > 1.01 and pa > 1.01:
         inv_sum = (1 / ph) + (1 / pd) + (1 / pa)
@@ -188,7 +347,6 @@ def calcular_prediccion_modelo(match_obj):
         p_draw = (1 - w_pin) * p_draw + w_pin * pin_d
         p_away = (1 - w_pin) * p_away + w_pin * pin_a
 
-    # Ancla Pinnacle / Mercado Sin Vig (O/U 2.5)
     po, pu = odds.get("pinnacle_over25", 0), odds.get("pinnacle_under25", 0)
     w_ou = w_pin
     if not (po > 1.01 and pu > 1.01):
@@ -200,7 +358,6 @@ def calcular_prediccion_modelo(match_obj):
         p_over25 = (1 - w_ou) * p_over25 + w_ou * pin_o
         p_under25 = (1 - w_ou) * p_under25 + w_ou * pin_u
 
-    # Detectar picks simulados con EV limpio (entre +3% y +20%)
     mercados = [
         ("home", p_home, odds.get("home", 0)),
         ("draw", p_draw, odds.get("draw", 0)),
@@ -258,8 +415,7 @@ def cargar_historial_calibracion(ruta=HISTORIAL_FILE):
     return {"updatedAt": "", "summary": {}, "records": []}
 
 
-def buscar_marcador_final(record, global_fd_hist, global_espn_hist):
-    """Busca el resultado real de un partido terminado en los historiales descargados."""
+def buscar_marcador_final(record, pools):
     home_team = record["homeTeam"]
     away_team = record["awayTeam"]
     try:
@@ -267,7 +423,7 @@ def buscar_marcador_final(record, global_fd_hist, global_espn_hist):
     except Exception:
         return None
 
-    for pool in (global_fd_hist, global_espn_hist):
+    for pool in pools:
         partidos_h = buscar_equipo(home_team, pool)
         if not partidos_h:
             continue
@@ -328,9 +484,11 @@ def calcular_resumen_calibracion(records):
 
 
 # ==========================================
-# 1. THE ODDS API (CARTELERA + CUOTAS + PINNACLE O/U)
+# 1. THE ODDS API + CARTELERA HÍBRIDA
 # ==========================================
 def obtener_eventos_y_cuotas(odds_key, ahora_utc, limite_utc):
+    if not odds_key or not ODDS_API_KEY:
+        return []
     url = f"https://api.the-odds-api.com/v4/sports/{odds_key}/odds"
     params = {
         "apiKey": ODDS_API_KEY,
@@ -360,6 +518,50 @@ def obtener_eventos_y_cuotas(odds_key, ahora_utc, limite_utc):
     except Exception as e:
         print(f"  [Aviso Odds API] {odds_key}: {e}")
     return []
+
+
+def obtener_proximos_espn_copa(espn_slug, ahora_utc, limite_utc):
+    """Respaldo gratuito para Copa Argentina si no aparece aún en The Odds API."""
+    url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{espn_slug}/scoreboard"
+    desde = ahora_utc.strftime("%Y%m%d")
+    hasta = limite_utc.strftime("%Y%m%d")
+    proximos = []
+    try:
+        r = requests.get(url, headers=HEADERS_WEB, params={"dates": f"{desde}-{hasta}", "limit": 100}, timeout=15)
+        if r.status_code != 200:
+            return proximos
+        for ev in r.json().get("events", []):
+            if ev.get("status", {}).get("type", {}).get("completed"):
+                continue
+            comp = (ev.get("competitions") or [{}])[0]
+            competitors = comp.get("competitors", [])
+            if len(competitors) != 2:
+                continue
+            home_c = next((c for c in competitors if c.get("homeAway") == "home"), competitors[0])
+            away_c = next((c for c in competitors if c.get("homeAway") == "away"), competitors[1])
+            h_name = home_c.get("team", {}).get("displayName", "")
+            a_name = away_c.get("team", {}).get("displayName", "")
+            fecha_iso = ev.get("date", "")
+            if not h_name or not a_name or not fecha_iso:
+                continue
+            try:
+                dt_ev = datetime.fromisoformat(fecha_iso.replace("Z", "+00:00"))
+                if not (ahora_utc < dt_ev <= limite_utc):
+                    continue
+            except Exception:
+                continue
+            ciudad = comp.get("venue", {}).get("address", {}).get("city", "")
+            proximos.append({
+                "id": f"espn_{ev.get('id')}",
+                "commence_time": fecha_iso,
+                "home_team": h_name,
+                "away_team": a_name,
+                "venue_city": ciudad,
+                "sa_odds": {},
+            })
+    except Exception:
+        pass
+    return proximos
 
 
 def extraer_cuotas_evento(evento, prev_odds):
@@ -396,6 +598,12 @@ def extraer_cuotas_evento(evento, prev_odds):
                         elif out.get("name") == "Under":
                             if es_pin: cuotas["pinnacle_under25"] = price
                             cuotas["under25"] = max(cuotas["under25"], price)
+
+    # Si vino desde SportAPI sin cuotas de The Odds API, usa las cuotas de SportAPI si existen
+    sa_odds = evento.get("sa_odds") or {}
+    for campo in ("home", "draw", "away", "over25", "under25"):
+        if cuotas[campo] == 0 and sa_odds.get(campo, 0) > 1.01:
+            cuotas[campo] = sa_odds[campo]
 
     steam_moves = []
     for campo in ("home", "draw", "away", "over25", "under25"):
@@ -594,7 +802,8 @@ def obtener_standings_espn(espn_slug):
             }
             for clave in (team.get("displayName"), team.get("shortDisplayName"), team.get("name")):
                 if clave: equipos[clave] = info
-        print(f"  [ESPN Standings] {espn_slug}: {len(bloques)} equipos.")
+        if bloques:
+            print(f"  [ESPN Standings] {espn_slug}: {len(bloques)} equipos.")
     except Exception as e:
         print(f"  [Aviso ESPN Standings] {espn_slug}: {e}")
     return equipos
@@ -661,13 +870,13 @@ def obtener_recientes_y_ciudades_espn(espn_slug, ahora_utc):
     return historial, ciudades, formas_directas
 
 
-def construir_metricas_espn(nombre_equipo, es_local, tabla_espn, hist_espn, formas_espn, fecha_partido_iso, avg_h, avg_a):
+def construir_metricas_espn_y_sportapi(nombre_equipo, es_local, tabla_espn, hist_combinado, formas_espn, fecha_partido_iso, avg_h, avg_a, fuente_tag="ESPN"):
     base_gf = avg_h if es_local else avg_a
     base_ga = avg_a if es_local else avg_h
     ratio_sede = (avg_h / avg_a) if es_local else (avg_a / avg_h)
 
     info = buscar_equipo(nombre_equipo, tabla_espn)
-    partidos = buscar_equipo(nombre_equipo, hist_espn) or []
+    partidos = buscar_equipo(nombre_equipo, hist_combinado) or []
     forma_directa = buscar_equipo(nombre_equipo, formas_espn)
 
     if info and info["pj"] > 0:
@@ -678,10 +887,18 @@ def construir_metricas_espn(nombre_equipo, es_local, tabla_espn, hist_espn, form
         xg_final = round((gf_raw * info["pj"] + 4.5 * base_gf) / (info["pj"] + 4.5), 2)
         xga_final = round((ga_raw * info["pj"] + 4.5 * base_ga) / (info["pj"] + 4.5), 2)
         pseudo_elo = round(1380 + (info["ppg"] * 115) + (info["gd_pg"] * 45))
+    elif len(partidos) >= 3:
+        # Si es equipo de ascenso/Copa Argentina sin tabla en primera, calcula desde su historial reciente SportAPI/ESPN
+        gf_rec_avg = sum(p["gf"] for p in partidos[:8]) / min(8, len(partidos))
+        ga_rec_avg = sum(p["ga"] for p in partidos[:8]) / min(8, len(partidos))
+        gf_final = round((gf_rec_avg * 4 + 2.5 * base_gf) / 6.5, 2)
+        ga_final = round((ga_rec_avg * 4 + 2.5 * base_ga) / 6.5, 2)
+        xg_final, xga_final = gf_final, ga_final
+        pseudo_elo = 1485
     else:
         gf_final, ga_final = base_gf, base_ga
         xg_final, xga_final = base_gf, base_ga
-        pseudo_elo = 1550
+        pseudo_elo = 1520
 
     if len(partidos) >= 3:
         gf_rec = sum(soft_cap_goles(p["gf"]) for p in partidos[:5]) / min(5, len(partidos))
@@ -710,7 +927,7 @@ def construir_metricas_espn(nombre_equipo, es_local, tabla_espn, hist_espn, form
     return {
         "gf": gf_final, "ga": ga_final, "xg": xg_final, "xga": xga_final,
         "form_str": form_str, "form_score": form_score,
-        "rest_days": rest_days, "pseudo_elo": pseudo_elo, "source": "ESPN",
+        "rest_days": rest_days, "pseudo_elo": pseudo_elo, "source": fuente_tag,
     }
 
 
@@ -784,13 +1001,12 @@ def main():
     ahora_utc = datetime.now(timezone.utc)
     limite_utc = ahora_utc + timedelta(hours=HORAS_ADELANTO)
     hoy = ahora_utc.strftime("%Y-%m-%d")
-    print(f"Iniciando QuantFutbol V4 (Auto-Calibración) desde {hoy} (+{HORAS_ADELANTO}h)")
+    print(f"Iniciando QuantFutbol V5 (Odds + Football-Data + SportAPI + ESPN) desde {hoy} (+{HORAS_ADELANTO}h)")
 
     prev_odds_map = cargar_cuotas_previas("partidos_hoy.json")
     cal_data = cargar_historial_calibracion(HISTORIAL_FILE)
     records_by_id = {str(r["id"]): r for r in cal_data.get("records", [])}
 
-    # Identificar ligas con partidos pendientes ya terminados para liquidarlos aunque no haya juegos hoy
     ligas_por_liquidar = set()
     for r in records_by_id.values():
         if r.get("status") == "pending":
@@ -802,13 +1018,41 @@ def main():
                 pass
 
     elo_map = obtener_tabla_elo(hoy)
+    sa_eventos_prox, sa_historial, sa_ciudades = obtener_datos_sportapi(ahora_utc)
 
     global_fd_hist, global_fd_ratings = {}, {}
     global_espn_tablas, global_espn_hist, global_espn_formas, global_espn_ciudades = {}, {}, {}, {}
+    # Inicializar pool combinado con datos de SportAPI
+    for k, v in sa_historial.items():
+        global_espn_hist[k] = list(v)
+    global_espn_ciudades.update(sa_ciudades)
+
     partidos_salida = []
 
     for cfg in LIGAS_OBJETIVO:
         eventos = obtener_eventos_y_cuotas(cfg["odds_key"], ahora_utc, limite_utc)
+
+        # Si es Copa Argentina u otra copa configurada con SportAPI, fusionar partidos desde SportAPI y ESPN
+        sa_query = cfg.get("sportapi_query")
+        if sa_query:
+            q_norm = normalizar(sa_query)
+            candidatos_extra = [
+                ev for ev in sa_eventos_prox
+                if q_norm in normalizar(ev.get("tournament", ""))
+            ]
+            if not candidatos_extra and cfg["espn"] == "arg.copa":
+                candidatos_extra = obtener_proximos_espn_copa(cfg["espn"], ahora_utc, limite_utc)
+
+            for cand in candidatos_extra:
+                ya_existe = any(
+                    nombres_coinciden(cand["home_team"], e["home_team"]) and nombres_coinciden(cand["away_team"], e["away_team"])
+                    for e in eventos
+                )
+                if not ya_existe:
+                    eventos.append(cand)
+            if candidatos_extra:
+                print(f"  [SportAPI / Copa] {cfg['nombre']}: {len(eventos)} partidos activos.")
+
         necesita_liquidar = cfg["nombre"] in ligas_por_liquidar
         if not eventos and not necesita_liquidar:
             continue
@@ -821,8 +1065,11 @@ def main():
         global_fd_ratings.update(fd_ratings)
         global_espn_tablas.update(espn_tablas)
         for k, v in espn_recientes.items():
-            global_espn_hist.setdefault(k, []).extend(v)
-            global_espn_hist[k].sort(key=lambda x: x["date"], reverse=True)
+            lista = global_espn_hist.setdefault(k, [])
+            for item in v:
+                if not any(x["date"] == item["date"] for x in lista):
+                    lista.append(item)
+            lista.sort(key=lambda x: x["date"], reverse=True)
         global_espn_formas.update(espn_formas)
         global_espn_ciudades.update(espn_ciudades)
 
@@ -835,28 +1082,31 @@ def main():
             hist_h = buscar_equipo(home_name, fd_hist) or buscar_equipo(home_name, global_fd_hist)
             hist_a = buscar_equipo(away_name, fd_hist) or buscar_equipo(away_name, global_fd_hist)
 
+            tiene_sa_h = bool(buscar_equipo(home_name, sa_historial))
+            tiene_sa_a = bool(buscar_equipo(away_name, sa_historial))
+            tag_h = "SportAPI + ESPN" if tiene_sa_h else "ESPN"
+            tag_a = "SportAPI + ESPN" if tiene_sa_a else "ESPN"
+
             if hist_h and len(hist_h) >= 4:
                 stats_h = calcular_desde_historial(hist_h, True, fecha_iso, cfg["avg_h"], cfg["avg_a"], fd_ratings or global_fd_ratings, avg_liga_fd)
             else:
-                stats_h = construir_metricas_espn(
-                    home_name, True, espn_tablas or global_espn_tablas,
-                    espn_recientes if buscar_equipo(home_name, espn_recientes) else global_espn_hist,
+                stats_h = construir_metricas_espn_y_sportapi(
+                    home_name, True, global_espn_tablas, global_espn_hist,
                     espn_formas if buscar_equipo(home_name, espn_formas) else global_espn_formas,
-                    fecha_iso, cfg["avg_h"], cfg["avg_a"],
+                    fecha_iso, cfg["avg_h"], cfg["avg_a"], fuente_tag=tag_h,
                 )
 
             if hist_a and len(hist_a) >= 4:
                 stats_a = calcular_desde_historial(hist_a, False, fecha_iso, cfg["avg_h"], cfg["avg_a"], fd_ratings or global_fd_ratings, avg_liga_fd)
             else:
-                stats_a = construir_metricas_espn(
-                    away_name, False, espn_tablas or global_espn_tablas,
-                    espn_recientes if buscar_equipo(away_name, espn_recientes) else global_espn_hist,
+                stats_a = construir_metricas_espn_y_sportapi(
+                    away_name, False, global_espn_tablas, global_espn_hist,
                     espn_formas if buscar_equipo(away_name, espn_formas) else global_espn_formas,
-                    fecha_iso, cfg["avg_h"], cfg["avg_a"],
+                    fecha_iso, cfg["avg_h"], cfg["avg_a"], fuente_tag=tag_a,
                 )
 
             cuotas, steam_moves = extraer_cuotas_evento(ev, prev_odds_map.get(ev_id, {}))
-            ciudad = buscar_equipo(home_name, espn_ciudades) or buscar_equipo(home_name, global_espn_ciudades) or ""
+            ciudad = ev.get("venue_city") or buscar_equipo(home_name, espn_ciudades) or buscar_equipo(home_name, global_espn_ciudades) or ""
             weather_factor = obtener_factor_clima(ciudad, fecha_iso)
 
             elo_h = buscar_elo(home_name, elo_map)
@@ -865,7 +1115,6 @@ def main():
                 elo_h, elo_a = stats_h["pseudo_elo"], stats_a["pseudo_elo"]
 
             data_source = f"{stats_h['source']} / {stats_a['source']}"
-            # Ancla dinámica: 55% en ligas solo ESPN (evita falsos +EV en Argentina/Copas)
             rec_pin_weight = 0.55 if "ESPN" in data_source else 0.30
 
             partido_obj = {
@@ -908,7 +1157,6 @@ def main():
             }
             partidos_salida.append(partido_obj)
 
-            # Registrar o actualizar cuota de cierre (para CLV) en historial_calibracion.json
             if ev_id not in records_by_id:
                 pred = calcular_prediccion_modelo(partido_obj)
                 records_by_id[ev_id] = {
@@ -934,7 +1182,6 @@ def main():
                     },
                 }
             elif records_by_id[ev_id].get("status") == "pending":
-                # Actualiza la línea de cierre más reciente antes del pitazo
                 records_by_id[ev_id]["closingOdds"] = {
                     "home": cuotas["pinnacle_home"] or cuotas["home"],
                     "draw": cuotas["pinnacle_draw"] or cuotas["draw"],
@@ -945,6 +1192,7 @@ def main():
 
     # Liquidar partidos pendientes ya finalizados
     liquidados_hoy = 0
+    pools_liquidacion = (global_fd_hist, sa_historial, global_espn_hist)
     for rec in records_by_id.values():
         if rec.get("status") != "pending":
             continue
@@ -955,7 +1203,7 @@ def main():
         if (ahora_utc - dt_r).total_seconds() < 2.5 * 3600:
             continue
 
-        marcador = buscar_marcador_final(rec, global_fd_hist, global_espn_hist)
+        marcador = buscar_marcador_final(rec, pools_liquidacion)
         if marcador is None:
             continue
 
@@ -977,7 +1225,6 @@ def main():
         rec["status"] = "settled"
         rec["settledAt"] = ahora_utc.isoformat()
 
-        # Evaluar picks simulados + CLV contra cierre
         closing = rec.get("closingOdds", {})
         for pk in rec.get("picks", []):
             mk = pk["market"]
@@ -989,13 +1236,11 @@ def main():
 
         liquidados_hoy += 1
 
-    # Guardar partidos_hoy.json
     partidos_salida.sort(key=lambda x: x["date"])
     partidos_salida = partidos_salida[:MAX_PARTIDOS_DIA]
     with open("partidos_hoy.json", "w", encoding="utf-8") as fp:
         json.dump({"updatedAt": ahora_utc.isoformat(), "date": hoy, "matches": partidos_salida}, fp, ensure_ascii=False, indent=2)
 
-    # Guardar historial_calibracion.json (mantiene los últimos 400 partidos ordenados del más reciente al más antiguo)
     lista_records = sorted(records_by_id.values(), key=lambda x: x["date"], reverse=True)[:400]
     resumen = calcular_resumen_calibracion(lista_records)
     with open(HISTORIAL_FILE, "w", encoding="utf-8") as fp:
