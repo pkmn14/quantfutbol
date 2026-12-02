@@ -26,8 +26,7 @@ HISTORIAL_FILE = "historial_calibracion.json"
 LIGAS_OBJETIVO = [
     # --- SUDAMÉRICA ---
     {"nombre": "Liga Profesional Argentina", "odds_key": "soccer_argentina_primera_division", "fd_code": None,  "espn": "arg.1",                 "sportapi_query": "Liga Profesional",   "avg_h": 1.28, "avg_a": 0.94},
-    {"nombre": "Copa Argentina",             "odds_key": "soccer_argentina_copa",             "fd_code": None,  "espn": "arg.copa",              "sportapi_query": "Copa Argentina",     "avg_h": 1.32, "avg_a": 0.92},
-    {"nombre": "Brasileirão Serie A",        "odds_key": "soccer_brazil_campeonato",          "fd_code": "BSA", "espn": "bra.1",                 "sportapi_query": None,                 "avg_h": 1.48, "avg_a": 1.02},
+{"nombre": "Copa Argentina",             "odds_key": None,                                "fd_code": None,  "espn": "arg.copa",              "sportapi_query": "Copa Argentina",     "avg_h": 1.32, "avg_a": 0.92},    {"nombre": "Brasileirão Serie A",        "odds_key": "soccer_brazil_campeonato",          "fd_code": "BSA", "espn": "bra.1",                 "sportapi_query": None,                 "avg_h": 1.48, "avg_a": 1.02},
     # --- EUROPA ---
     {"nombre": "Premier League",             "odds_key": "soccer_epl",                        "fd_code": "PL",  "espn": "eng.1",                 "sportapi_query": None,                 "avg_h": 1.62, "avg_a": 1.32},
     {"nombre": "LaLiga",                     "odds_key": "soccer_spain_la_liga",              "fd_code": "PD",  "espn": "esp.1",                 "sportapi_query": None,                 "avg_h": 1.48, "avg_a": 1.12},
@@ -122,16 +121,21 @@ def sportapi_get(rutas, params=None):
     headers = {
         "Authorization": f"Bearer {SPORTAPI_KEY}",
         "X-Api-Key": SPORTAPI_KEY,
+        "x-rapidapi-key": SPORTAPI_KEY,
         "Accept": "application/json",
     }
+    ultimo_status = None
     for ruta in rutas:
         url = f"{SPORTAPI_BASE}{ruta}"
         try:
             r = requests.get(url, headers=headers, params=params or {}, timeout=15)
+            ultimo_status = r.status_code
             if r.status_code == 200:
                 return r.json()
-        except Exception:
-            continue
+        except Exception as e:
+            ultimo_status = str(e)
+    if ultimo_status and ultimo_status != 200:
+        print(f"  [Aviso SportAPI] {rutas[0]} -> Status {ultimo_status}")
     return None
 
 
