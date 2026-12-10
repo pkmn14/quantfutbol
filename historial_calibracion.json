@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-08T21:46:59.673902+00:00",
+  "updatedAt": "2026-12-10T00:38:11.722397+00:00",
   "summary": {
-    "totalTracked": 148,
-    "pending": 69,
+    "totalTracked": 165,
+    "pending": 70,
     "global": {
-      "settled": 79,
-      "brier1x2": 0.6364,
-      "brierOU25": 0.238,
-      "simBets": 103,
-      "simWins": 40,
-      "simProfitU": -6.16,
-      "simRoiPct": -5.98,
-      "avgClvPct": 2.82
+      "settled": 95,
+      "brier1x2": 0.6625,
+      "brierOU25": 0.2381,
+      "simBets": 118,
+      "simWins": 47,
+      "simProfitU": -3.71,
+      "simRoiPct": -3.14,
+      "avgClvPct": 2.87
     },
     "byLeague": {
       "Brasileirão Serie A": {
@@ -33,6 +33,16 @@
         "simProfitU": -1.44,
         "simRoiPct": -10.29,
         "avgClvPct": 2.37
+      },
+      "Champions League": {
+        "settled": 16,
+        "brier1x2": 0.791,
+        "brierOU25": 0.2381,
+        "simBets": 15,
+        "simWins": 7,
+        "simProfitU": 2.45,
+        "simRoiPct": 16.33,
+        "avgClvPct": 3.26
       },
       "LaLiga": {
         "settled": 14,
@@ -68,6 +78,552 @@
   },
   "records": [
     {
+      "id": "b0e098cb07f4916a905fbc0863b15492",
+      "league": "LaLiga",
+      "date": "2026-12-13T20:00:00Z",
+      "homeTeam": "Real Madrid",
+      "awayTeam": "CA Osasuna",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.7997,
+        "pDraw": 0.1295,
+        "pAway": 0.0708,
+        "pOver25": 0.7186,
+        "pUnder25": 0.2814,
+        "pinnacleWeight": 0.3
+      },
+      "picks": [],
+      "closingOdds": {
+        "home": 1.15,
+        "draw": 9.7,
+        "away": 16.04,
+        "over25": 1.3,
+        "under25": 3.57
+      }
+    },
+    {
+      "id": "39dfae8b536841370e74bd5579c9808b",
+      "league": "Serie A",
+      "date": "2026-12-13T19:45:00Z",
+      "homeTeam": "Napoli",
+      "awayTeam": "AC Milan",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.1866,
+        "pDraw": 0.2725,
+        "pAway": 0.5409,
+        "pOver25": 0.4572,
+        "pUnder25": 0.5428,
+        "pinnacleWeight": 0.3
+      },
+      "picks": [
+        {
+          "market": "under25",
+          "prob": 0.5428,
+          "oddsTaken": 2.08,
+          "evPct": 12.9
+        }
+      ],
+      "closingOdds": {
+        "home": 2.45,
+        "draw": 3.6,
+        "away": 3.35,
+        "over25": 1.92,
+        "under25": 2.08
+      }
+    },
+    {
+      "id": "547d4be26857a5298eebdcb3e90b2ffa",
+      "league": "Premier League",
+      "date": "2026-12-13T19:00:00Z",
+      "homeTeam": "Crystal Palace",
+      "awayTeam": "Manchester United",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.3571,
+        "pDraw": 0.2484,
+        "pAway": 0.3945,
+        "pOver25": 0.6398,
+        "pUnder25": 0.3602,
+        "pinnacleWeight": 0.3
+      },
+      "picks": [
+        {
+          "market": "over25",
+          "prob": 0.6398,
+          "oddsTaken": 1.65,
+          "evPct": 5.57
+        }
+      ],
+      "closingOdds": {
+        "home": 3.35,
+        "draw": 3.92,
+        "away": 2.09,
+        "over25": 1.65,
+        "under25": 2.51
+      }
+    },
+    {
+      "id": "142ab5c4e101ef1b5f5213d6d686ef2e",
+      "league": "Bundesliga",
+      "date": "2026-12-13T18:30:00Z",
+      "homeTeam": "Werder Bremen",
+      "awayTeam": "Bayer Leverkusen",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.332,
+        "pDraw": 0.2162,
+        "pAway": 0.4518,
+        "pOver25": 0.7805,
+        "pUnder25": 0.2195,
+        "pinnacleWeight": 0.3
+      },
+      "picks": [
+        {
+          "market": "over25",
+          "prob": 0.7805,
+          "oddsTaken": 1.38,
+          "evPct": 7.71
+        }
+      ],
+      "closingOdds": {
+        "home": 3.72,
+        "draw": 4.32,
+        "away": 1.88,
+        "over25": 1.38,
+        "under25": 3.12
+      }
+    },
+    {
+      "id": "b3903b03cf419718be3c7cdb35cc803d",
+      "league": "LaLiga",
+      "date": "2026-12-13T17:30:00Z",
+      "homeTeam": "Real Sociedad",
+      "awayTeam": "Getafe",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.5894,
+        "pDraw": 0.255,
+        "pAway": 0.1557,
+        "pOver25": 0.4304,
+        "pUnder25": 0.5696,
+        "pinnacleWeight": 0.3
+      },
+      "picks": [
+        {
+          "market": "draw",
+          "prob": 0.255,
+          "oddsTaken": 4.5,
+          "evPct": 14.74
+        },
+        {
+          "market": "under25",
+          "prob": 0.5696,
+          "oddsTaken": 2.1,
+          "evPct": 19.62
+        }
+      ],
+      "closingOdds": {
+        "home": 1.57,
+        "draw": 4.36,
+        "away": 5.99,
+        "over25": 1.86,
+        "under25": 2.1
+      }
+    },
+    {
+      "id": "f6f4ca507cfce97686f1805091e6e4d2",
+      "league": "Serie A",
+      "date": "2026-12-13T17:00:00Z",
+      "homeTeam": "Parma",
+      "awayTeam": "Fiorentina",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.2288,
+        "pDraw": 0.2445,
+        "pAway": 0.5268,
+        "pOver25": 0.5788,
+        "pUnder25": 0.4212,
+        "pinnacleWeight": 0.3
+      },
+      "picks": [
+        {
+          "market": "draw",
+          "prob": 0.2445,
+          "oddsTaken": 4.34,
+          "evPct": 6.1
+        },
+        {
+          "market": "over25",
+          "prob": 0.5788,
+          "oddsTaken": 1.8,
+          "evPct": 4.18
+        }
+      ],
+      "closingOdds": {
+        "home": 5.73,
+        "draw": 4.32,
+        "away": 1.59,
+        "over25": 1.8,
+        "under25": 2.2
+      }
+    },
+    {
+      "id": "df7807df6be2c01cc46b590122c1cd7c",
+      "league": "Premier League",
+      "date": "2026-12-13T16:30:00Z",
+      "homeTeam": "Coventry City",
+      "awayTeam": "Aston Villa",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.2883,
+        "pDraw": 0.2548,
+        "pAway": 0.4569,
+        "pOver25": 0.6478,
+        "pUnder25": 0.3522,
+        "pinnacleWeight": 0.3
+      },
+      "picks": [
+        {
+          "market": "home",
+          "prob": 0.2883,
+          "oddsTaken": 3.95,
+          "evPct": 13.87
+        },
+        {
+          "market": "over25",
+          "prob": 0.6478,
+          "oddsTaken": 1.69,
+          "evPct": 9.48
+        }
+      ],
+      "closingOdds": {
+        "home": 3.94,
+        "draw": 3.42,
+        "away": 2.06,
+        "over25": 1.69,
+        "under25": 2.4
+      }
+    },
+    {
+      "id": "5f1e91629baa58dae637cf7083427401",
+      "league": "Bundesliga",
+      "date": "2026-12-13T16:30:00Z",
+      "homeTeam": "TSG Hoffenheim",
+      "awayTeam": "Bayern Munich",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.1315,
+        "pDraw": 0.1795,
+        "pAway": 0.689,
+        "pOver25": 0.6627,
+        "pUnder25": 0.3373,
+        "pinnacleWeight": 0.3
+      },
+      "picks": [
+        {
+          "market": "away",
+          "prob": 0.689,
+          "oddsTaken": 1.68,
+          "evPct": 15.75
+        }
+      ],
+      "closingOdds": {
+        "home": 4.37,
+        "draw": 4.87,
+        "away": 1.67,
+        "over25": 1.27,
+        "under25": 3.82
+      }
+    },
+    {
+      "id": "fa2083aa036ed501e5e8290041f38046",
+      "league": "LaLiga",
+      "date": "2026-12-13T15:15:00Z",
+      "homeTeam": "Deportivo La Coruña",
+      "awayTeam": "Athletic Bilbao",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.2236,
+        "pDraw": 0.2428,
+        "pAway": 0.5336,
+        "pOver25": 0.5855,
+        "pUnder25": 0.4145,
+        "pinnacleWeight": 0.3
+      },
+      "picks": [
+        {
+          "market": "over25",
+          "prob": 0.5855,
+          "oddsTaken": 2.0,
+          "evPct": 17.09
+        }
+      ],
+      "closingOdds": {
+        "home": 3.43,
+        "draw": 3.51,
+        "away": 2.2,
+        "over25": 1.98,
+        "under25": 1.91
+      }
+    },
+    {
+      "id": "dba24353ff38d17b5b91f4394c6fbec9",
+      "league": "Bundesliga",
+      "date": "2026-12-13T14:30:00Z",
+      "homeTeam": "FSV Mainz 05",
+      "awayTeam": "SC Freiburg",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.2489,
+        "pDraw": 0.2384,
+        "pAway": 0.5126,
+        "pOver25": 0.5974,
+        "pUnder25": 0.4026,
+        "pinnacleWeight": 0.3
+      },
+      "picks": [
+        {
+          "market": "over25",
+          "prob": 0.5974,
+          "oddsTaken": 1.78,
+          "evPct": 6.34
+        }
+      ],
+      "closingOdds": {
+        "home": 2.43,
+        "draw": 3.73,
+        "away": 2.85,
+        "over25": 1.78,
+        "under25": 2.25
+      }
+    },
+    {
+      "id": "2c8e89da011b4cea07b855999e1af51d",
+      "league": "Premier League",
+      "date": "2026-12-13T14:00:00Z",
+      "homeTeam": "Arsenal",
+      "awayTeam": "Bournemouth",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.5268,
+        "pDraw": 0.262,
+        "pAway": 0.2112,
+        "pOver25": 0.4845,
+        "pUnder25": 0.5155,
+        "pinnacleWeight": 0.3
+      },
+      "picks": [
+        {
+          "market": "draw",
+          "prob": 0.262,
+          "oddsTaken": 4.4,
+          "evPct": 15.29
+        },
+        {
+          "market": "under25",
+          "prob": 0.5155,
+          "oddsTaken": 2.15,
+          "evPct": 10.83
+        }
+      ],
+      "closingOdds": {
+        "home": 1.61,
+        "draw": 4.23,
+        "away": 5.61,
+        "over25": 1.83,
+        "under25": 2.15
+      }
+    },
+    {
+      "id": "4ca33aecfb8b326b3972b8d72f3ee179",
+      "league": "Premier League",
+      "date": "2026-12-13T14:00:00Z",
+      "homeTeam": "Brighton and Hove Albion",
+      "awayTeam": "Everton",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.6341,
+        "pDraw": 0.2386,
+        "pAway": 0.1273,
+        "pOver25": 0.4276,
+        "pUnder25": 0.5724,
+        "pinnacleWeight": 0.3
+      },
+      "picks": [
+        {
+          "market": "home",
+          "prob": 0.6341,
+          "oddsTaken": 1.73,
+          "evPct": 9.71
+        }
+      ],
+      "closingOdds": {
+        "home": 1.68,
+        "draw": 4.16,
+        "away": 5.09,
+        "over25": 1.77,
+        "under25": 2.24
+      }
+    },
+    {
+      "id": "34d1c7380c6c304f12e434c3c87e430f",
+      "league": "Premier League",
+      "date": "2026-12-13T14:00:00Z",
+      "homeTeam": "Sunderland",
+      "awayTeam": "Nottingham Forest",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.2752,
+        "pDraw": 0.3426,
+        "pAway": 0.3821,
+        "pOver25": 0.2799,
+        "pUnder25": 0.7201,
+        "pinnacleWeight": 0.3
+      },
+      "picks": [
+        {
+          "market": "draw",
+          "prob": 0.3426,
+          "oddsTaken": 3.25,
+          "evPct": 11.36
+        },
+        {
+          "market": "under25",
+          "prob": 0.7201,
+          "oddsTaken": 1.64,
+          "evPct": 18.09
+        }
+      ],
+      "closingOdds": {
+        "home": 3.27,
+        "draw": 3.13,
+        "away": 2.47,
+        "over25": 2.54,
+        "under25": 1.64
+      }
+    },
+    {
+      "id": "a58eaac8980a07528ed33f8cca1c581b",
+      "league": "Serie A",
+      "date": "2026-12-13T14:00:00Z",
+      "homeTeam": "Inter Milan",
+      "awayTeam": "Torino",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.7793,
+        "pDraw": 0.1384,
+        "pAway": 0.0823,
+        "pOver25": 0.7368,
+        "pUnder25": 0.2632,
+        "pinnacleWeight": 0.3
+      },
+      "picks": [],
+      "closingOdds": {
+        "home": 1.24,
+        "draw": 7.11,
+        "away": 10.98,
+        "over25": 1.39,
+        "under25": 3.07
+      }
+    },
+    {
+      "id": "6bcb14fbbc5d27f1c5554eacb02fb46e",
+      "league": "LaLiga",
+      "date": "2026-12-13T13:00:00Z",
+      "homeTeam": "Atlético Madrid",
+      "awayTeam": "Valencia",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.5364,
+        "pDraw": 0.232,
+        "pAway": 0.2316,
+        "pOver25": 0.5791,
+        "pUnder25": 0.4209,
+        "pinnacleWeight": 0.3
+      },
+      "picks": [],
+      "closingOdds": {
+        "home": 1.33,
+        "draw": 5.72,
+        "away": 9.26,
+        "over25": 1.77,
+        "under25": 2.3
+      }
+    },
+    {
+      "id": "e13b3fcbc90c658c72551d15ac24dbff",
+      "league": "Serie A",
+      "date": "2026-12-13T11:30:00Z",
+      "homeTeam": "Lazio",
+      "awayTeam": "AS Roma",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.3255,
+        "pDraw": 0.2456,
+        "pAway": 0.4288,
+        "pOver25": 0.6743,
+        "pUnder25": 0.3257,
+        "pinnacleWeight": 0.3
+      },
+      "picks": [
+        {
+          "market": "over25",
+          "prob": 0.6743,
+          "oddsTaken": 1.71,
+          "evPct": 15.3
+        }
+      ],
+      "closingOdds": {
+        "home": 3.61,
+        "draw": 3.69,
+        "away": 2.07,
+        "over25": 1.71,
+        "under25": 2.44
+      }
+    },
+    {
+      "id": "147f01f5b911230db8dc197710a9e73e",
+      "league": "Liga Profesional Argentina",
+      "date": "2026-12-12T22:00:00Z",
+      "homeTeam": "Rosario Central",
+      "awayTeam": "River Plate",
+      "dataSource": "ESPN / ESPN",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.3535,
+        "pDraw": 0.3007,
+        "pAway": 0.3458,
+        "pOver25": 0.4063,
+        "pUnder25": 0.5937,
+        "pinnacleWeight": 0.55
+      },
+      "picks": [],
+      "closingOdds": {
+        "home": 4.27,
+        "draw": 3.08,
+        "away": 2.04,
+        "over25": 2.32,
+        "under25": 1.68
+      }
+    },
+    {
       "id": "52a005e23716872fc40b6471bdfcc80f",
       "league": "LaLiga",
       "date": "2026-12-12T20:00:00Z",
@@ -92,11 +648,11 @@
         }
       ],
       "closingOdds": {
-        "home": 1.4,
-        "draw": 5.8,
-        "away": 6.78,
+        "home": 1.38,
+        "draw": 5.86,
+        "away": 7.09,
         "over25": 1.27,
-        "under25": 3.82
+        "under25": 3.85
       }
     },
     {
@@ -118,9 +674,9 @@
       "picks": [],
       "closingOdds": {
         "home": 1.61,
-        "draw": 4.08,
-        "away": 5.96,
-        "over25": 1.83,
+        "draw": 4.06,
+        "away": 5.94,
+        "over25": 1.89,
         "under25": 2.15
       }
     },
@@ -149,9 +705,9 @@
         }
       ],
       "closingOdds": {
-        "home": 1.58,
-        "draw": 4.75,
-        "away": 5.27,
+        "home": 1.59,
+        "draw": 4.72,
+        "away": 5.17,
         "over25": 1.43,
         "under25": 2.86
       }
@@ -187,11 +743,11 @@
         }
       ],
       "closingOdds": {
-        "home": 14.82,
-        "draw": 10.71,
-        "away": 1.14,
+        "home": 16.18,
+        "draw": 11.41,
+        "away": 1.13,
         "over25": 1.22,
-        "under25": 4.37
+        "under25": 4.4
       }
     },
     {
@@ -244,9 +800,9 @@
         }
       ],
       "closingOdds": {
-        "home": 2.69,
-        "draw": 3.51,
-        "away": 2.67,
+        "home": 2.68,
+        "draw": 3.52,
+        "away": 2.68,
         "over25": 1.85,
         "under25": 2.05
       }
@@ -276,11 +832,11 @@
         }
       ],
       "closingOdds": {
-        "home": 1.68,
-        "draw": 4.32,
-        "away": 4.79,
-        "over25": 1.58,
-        "under25": 2.45
+        "home": 1.67,
+        "draw": 4.39,
+        "away": 4.85,
+        "over25": 1.56,
+        "under25": 2.49
       }
     },
     {
@@ -308,11 +864,11 @@
         }
       ],
       "closingOdds": {
-        "home": 3.14,
+        "home": 3.13,
         "draw": 3.56,
         "away": 2.32,
-        "over25": 1.83,
-        "under25": 2.2
+        "over25": 1.85,
+        "under25": 2.16
       }
     },
     {
@@ -348,7 +904,7 @@
       "closingOdds": {
         "home": 3.6,
         "draw": 3.65,
-        "away": 2.08,
+        "away": 2.09,
         "over25": 1.71,
         "under25": 2.38
       }
@@ -378,11 +934,11 @@
         }
       ],
       "closingOdds": {
-        "home": 1.81,
-        "draw": 3.97,
-        "away": 4.38,
+        "home": 1.85,
+        "draw": 3.9,
+        "away": 4.26,
         "over25": 1.81,
-        "under25": 2.24
+        "under25": 2.22
       }
     },
     {
@@ -410,9 +966,9 @@
         }
       ],
       "closingOdds": {
-        "home": 3.63,
-        "draw": 4.25,
-        "away": 1.92,
+        "home": 3.64,
+        "draw": 4.21,
+        "away": 1.93,
         "over25": 1.39,
         "under25": 3.07
       }
@@ -442,9 +998,9 @@
         }
       ],
       "closingOdds": {
-        "home": 1.51,
-        "draw": 5.13,
-        "away": 5.63,
+        "home": 1.52,
+        "draw": 5.09,
+        "away": 5.61,
         "over25": 1.39,
         "under25": 3.05
       }
@@ -467,9 +1023,9 @@
       },
       "picks": [],
       "closingOdds": {
-        "home": 2.35,
-        "draw": 3.86,
-        "away": 2.89,
+        "home": 2.34,
+        "draw": 3.89,
+        "away": 2.88,
         "over25": 1.51,
         "under25": 2.61
       }
@@ -507,9 +1063,9 @@
       "closingOdds": {
         "home": 1.39,
         "draw": 5.76,
-        "away": 7.1,
-        "over25": 1.38,
-        "under25": 3.12
+        "away": 7.03,
+        "over25": 1.39,
+        "under25": 3.07
       }
     },
     {
@@ -543,9 +1099,9 @@
         }
       ],
       "closingOdds": {
-        "home": 2.66,
-        "draw": 3.31,
-        "away": 2.84,
+        "home": 2.73,
+        "draw": 3.3,
+        "away": 2.77,
         "over25": 2.09,
         "under25": 1.82
       }
@@ -600,11 +1156,11 @@
       },
       "picks": [],
       "closingOdds": {
-        "home": 3.69,
-        "draw": 3.53,
-        "away": 2.1,
-        "over25": 2.02,
-        "under25": 1.88
+        "home": 4.13,
+        "draw": 3.66,
+        "away": 1.93,
+        "over25": 1.98,
+        "under25": 1.91
       }
     },
     {
@@ -625,11 +1181,11 @@
       },
       "picks": [],
       "closingOdds": {
-        "home": 3.14,
-        "draw": 3.92,
-        "away": 2.19,
-        "over25": 1.49,
-        "under25": 2.65
+        "home": 3.17,
+        "draw": 3.93,
+        "away": 2.17,
+        "over25": 1.51,
+        "under25": 2.61
       }
     },
     {
@@ -660,7 +1216,7 @@
         "home": 2.34,
         "draw": 3.59,
         "away": 3.08,
-        "over25": 1.81,
+        "over25": 1.82,
         "under25": 2.17
       }
     },
@@ -689,11 +1245,11 @@
         }
       ],
       "closingOdds": {
-        "home": 1.77,
-        "draw": 3.95,
-        "away": 4.66,
-        "over25": 1.93,
-        "under25": 1.95
+        "home": 1.81,
+        "draw": 3.83,
+        "away": 4.6,
+        "over25": 1.94,
+        "under25": 1.94
       }
     },
     {
@@ -721,11 +1277,11 @@
         }
       ],
       "closingOdds": {
-        "home": 1.52,
-        "draw": 4.77,
-        "away": 5.4,
-        "over25": 1.42,
-        "under25": 2.89
+        "home": 1.47,
+        "draw": 5.02,
+        "away": 6.18,
+        "over25": 1.39,
+        "under25": 2.98
       }
     },
     {
@@ -754,8 +1310,8 @@
       ],
       "closingOdds": {
         "home": 1.14,
-        "draw": 9.51,
-        "away": 15.85,
+        "draw": 9.83,
+        "away": 16.75,
         "over25": 1.25,
         "under25": 3.99
       }
@@ -778,11 +1334,11 @@
       },
       "picks": [],
       "closingOdds": {
-        "home": 1.2,
-        "draw": 7.66,
-        "away": 11.55,
-        "over25": 1.35,
-        "under25": 3.18
+        "home": 1.26,
+        "draw": 6.61,
+        "away": 10.26,
+        "over25": 1.37,
+        "under25": 3.08
       }
     },
     {
@@ -803,11 +1359,11 @@
       },
       "picks": [],
       "closingOdds": {
-        "home": 2.78,
-        "draw": 3.56,
-        "away": 2.46,
-        "over25": 1.76,
-        "under25": 2.16
+        "home": 2.81,
+        "draw": 3.57,
+        "away": 2.5,
+        "over25": 1.77,
+        "under25": 2.18
       }
     },
     {
@@ -841,10 +1397,10 @@
         }
       ],
       "closingOdds": {
-        "home": 1.71,
-        "draw": 3.85,
-        "away": 4.82,
-        "over25": 1.88,
+        "home": 1.76,
+        "draw": 3.82,
+        "away": 4.79,
+        "over25": 1.92,
         "under25": 1.95
       }
     },
@@ -866,11 +1422,11 @@
       },
       "picks": [],
       "closingOdds": {
-        "home": 2.26,
-        "draw": 3.47,
-        "away": 3.15,
-        "over25": 1.86,
-        "under25": 1.98
+        "home": 2.43,
+        "draw": 3.55,
+        "away": 2.91,
+        "over25": 1.87,
+        "under25": 2.0
       }
     },
     {
@@ -891,9 +1447,9 @@
       },
       "picks": [],
       "closingOdds": {
-        "home": 1.15,
-        "draw": 8.69,
-        "away": 15.81,
+        "home": 1.13,
+        "draw": 9.75,
+        "away": 19.27,
         "over25": 1.29,
         "under25": 3.57
       }
@@ -929,9 +1485,9 @@
         }
       ],
       "closingOdds": {
-        "home": 1.98,
-        "draw": 3.99,
-        "away": 3.4,
+        "home": 2.01,
+        "draw": 4.02,
+        "away": 3.45,
         "over25": 1.53,
         "under25": 2.5
       }
@@ -961,9 +1517,9 @@
         }
       ],
       "closingOdds": {
-        "home": 1.39,
-        "draw": 5.17,
-        "away": 7.2,
+        "home": 1.44,
+        "draw": 5.05,
+        "away": 6.77,
         "over25": 1.48,
         "under25": 2.65
       }
@@ -994,10 +1550,10 @@
       ],
       "closingOdds": {
         "home": 2.63,
-        "draw": 3.72,
-        "away": 2.52,
-        "over25": 1.52,
-        "under25": 2.54
+        "draw": 3.83,
+        "away": 2.53,
+        "over25": 1.48,
+        "under25": 2.65
       }
     },
     {
@@ -1031,11 +1587,11 @@
         }
       ],
       "closingOdds": {
-        "home": 2.31,
-        "draw": 3.64,
-        "away": 3.09,
-        "over25": 1.91,
-        "under25": 2.12
+        "home": 2.43,
+        "draw": 3.63,
+        "away": 2.92,
+        "over25": 1.9,
+        "under25": 2.08
       }
     },
     {
@@ -1063,9 +1619,9 @@
         }
       ],
       "closingOdds": {
-        "home": 3.07,
-        "draw": 3.73,
-        "away": 2.2,
+        "home": 3.13,
+        "draw": 3.78,
+        "away": 2.21,
         "over25": 1.58,
         "under25": 2.39
       }
@@ -1095,11 +1651,11 @@
         }
       ],
       "closingOdds": {
-        "home": 4.62,
-        "draw": 4.24,
-        "away": 1.67,
-        "over25": 1.58,
-        "under25": 2.39
+        "home": 4.58,
+        "draw": 4.2,
+        "away": 1.71,
+        "over25": 1.55,
+        "under25": 2.45
       }
     },
     {
@@ -1133,11 +1689,11 @@
         }
       ],
       "closingOdds": {
-        "home": 1.73,
-        "draw": 4.06,
-        "away": 4.4,
+        "home": 1.78,
+        "draw": 4.05,
+        "away": 4.33,
         "over25": 1.7,
-        "under25": 2.26
+        "under25": 2.3
       }
     },
     {
@@ -1171,11 +1727,11 @@
         }
       ],
       "closingOdds": {
-        "home": 6.19,
-        "draw": 5.57,
-        "away": 1.4,
-        "over25": 1.39,
-        "under25": 2.98
+        "home": 6.07,
+        "draw": 5.35,
+        "away": 1.45,
+        "over25": 1.42,
+        "under25": 2.89
       }
     },
     {
@@ -1196,9 +1752,9 @@
       },
       "picks": [],
       "closingOdds": {
-        "home": 9.1,
-        "draw": 6.4,
-        "away": 1.27,
+        "home": 9.84,
+        "draw": 6.84,
+        "away": 1.26,
         "over25": 1.44,
         "under25": 2.8
       }
@@ -1240,11 +1796,11 @@
         }
       ],
       "closingOdds": {
-        "home": 6.13,
+        "home": 6.21,
         "draw": 4.4,
-        "away": 1.51,
+        "away": 1.53,
         "over25": 1.73,
-        "under25": 2.3
+        "under25": 2.28
       }
     },
     {
@@ -1254,7 +1810,7 @@
       "homeTeam": "Arsenal",
       "awayTeam": "Real Madrid",
       "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
-      "status": "pending",
+      "status": "settled",
       "pred": {
         "pHome": 0.3138,
         "pDraw": 0.2191,
@@ -1268,7 +1824,10 @@
           "market": "over25",
           "prob": 0.7281,
           "oddsTaken": 1.55,
-          "evPct": 12.86
+          "evPct": 12.86,
+          "won": true,
+          "profitU": 0.55,
+          "clvPct": -3.12
         }
       ],
       "closingOdds": {
@@ -1277,7 +1836,13 @@
         "away": 3.13,
         "over25": 1.6,
         "under25": 2.39
-      }
+      },
+      "finalScore": "2-4",
+      "actualResult": "away",
+      "actualOver25": true,
+      "brier1x2": 0.4305,
+      "brierOU25": 0.0739,
+      "settledAt": "2026-12-10T00:38:11.722397+00:00"
     },
     {
       "id": "30e99708798a975dc6d3c7ae8f72062f",
@@ -1324,7 +1889,7 @@
       "homeTeam": "RC Lens",
       "awayTeam": "Bodø/Glimt",
       "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
-      "status": "pending",
+      "status": "settled",
       "pred": {
         "pHome": 0.2016,
         "pDraw": 0.2007,
@@ -1340,7 +1905,13 @@
         "away": 2.71,
         "over25": 1.43,
         "under25": 2.87
-      }
+      },
+      "finalScore": "4-0",
+      "actualResult": "home",
+      "actualOver25": true,
+      "brier1x2": 1.035,
+      "brierOU25": 0.1175,
+      "settledAt": "2026-12-10T00:38:11.722397+00:00"
     },
     {
       "id": "035ff956c73ea2a9700fef5aaa880268",
@@ -1349,7 +1920,7 @@
       "homeTeam": "Borussia Dortmund",
       "awayTeam": "Inter Milan",
       "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
-      "status": "pending",
+      "status": "settled",
       "pred": {
         "pHome": 0.2797,
         "pDraw": 0.2526,
@@ -1363,7 +1934,10 @@
           "market": "draw",
           "prob": 0.2526,
           "oddsTaken": 4.1,
-          "evPct": 3.55
+          "evPct": 3.55,
+          "won": false,
+          "profitU": -1.0,
+          "clvPct": 6.49
         }
       ],
       "closingOdds": {
@@ -1372,7 +1946,13 @@
         "away": 2.7,
         "over25": 1.45,
         "under25": 2.8
-      }
+      },
+      "finalScore": "2-1",
+      "actualResult": "home",
+      "actualOver25": true,
+      "brier1x2": 0.8014,
+      "brierOU25": 0.1762,
+      "settledAt": "2026-12-10T00:38:11.722397+00:00"
     },
     {
       "id": "1acb765b628f5ee04071df556d5fe842",
@@ -1381,7 +1961,7 @@
       "homeTeam": "LASK",
       "awayTeam": "Fenerbahce",
       "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
-      "status": "pending",
+      "status": "settled",
       "pred": {
         "pHome": 0.3961,
         "pDraw": 0.2462,
@@ -1395,7 +1975,10 @@
           "market": "home",
           "prob": 0.3961,
           "oddsTaken": 2.94,
-          "evPct": 16.45
+          "evPct": 16.45,
+          "won": false,
+          "profitU": -1.0,
+          "clvPct": 2.08
         }
       ],
       "closingOdds": {
@@ -1404,7 +1987,13 @@
         "away": 2.36,
         "over25": 1.45,
         "under25": 2.78
-      }
+      },
+      "finalScore": "2-2",
+      "actualResult": "draw",
+      "actualOver25": true,
+      "brier1x2": 0.8531,
+      "brierOU25": 0.1085,
+      "settledAt": "2026-12-10T00:38:11.722397+00:00"
     },
     {
       "id": "2de9daab886f1298c62e23c7439b5a81",
@@ -1413,7 +2002,7 @@
       "homeTeam": "VfB Stuttgart",
       "awayTeam": "Lille",
       "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
-      "status": "pending",
+      "status": "settled",
       "pred": {
         "pHome": 0.4937,
         "pDraw": 0.2531,
@@ -1427,13 +2016,19 @@
           "market": "draw",
           "prob": 0.2531,
           "oddsTaken": 4.6,
-          "evPct": 16.42
+          "evPct": 16.42,
+          "won": false,
+          "profitU": -1.0,
+          "clvPct": 13.58
         },
         {
           "market": "away",
           "prob": 0.2533,
           "oddsTaken": 4.51,
-          "evPct": 14.22
+          "evPct": 14.22,
+          "won": true,
+          "profitU": 3.51,
+          "clvPct": 23.22
         }
       ],
       "closingOdds": {
@@ -1442,7 +2037,13 @@
         "away": 3.66,
         "over25": 1.48,
         "under25": 2.68
-      }
+      },
+      "finalScore": "0-1",
+      "actualResult": "away",
+      "actualOver25": false,
+      "brier1x2": 0.8654,
+      "brierOU25": 0.3108,
+      "settledAt": "2026-12-10T00:38:11.722397+00:00"
     },
     {
       "id": "d4ac366d8f949adc772695474ea5487e",
@@ -1451,7 +2052,7 @@
       "homeTeam": "Liverpool",
       "awayTeam": "Porto",
       "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
-      "status": "pending",
+      "status": "settled",
       "pred": {
         "pHome": 0.6063,
         "pDraw": 0.1973,
@@ -1465,7 +2066,10 @@
           "market": "over25",
           "prob": 0.7527,
           "oddsTaken": 1.49,
-          "evPct": 12.15
+          "evPct": 12.15,
+          "won": true,
+          "profitU": 0.49,
+          "clvPct": -1.97
         }
       ],
       "closingOdds": {
@@ -1474,7 +2078,13 @@
         "away": 6.21,
         "over25": 1.52,
         "under25": 2.57
-      }
+      },
+      "finalScore": "1-2",
+      "actualResult": "away",
+      "actualOver25": true,
+      "brier1x2": 1.0523,
+      "brierOU25": 0.0612,
+      "settledAt": "2026-12-10T00:38:11.722397+00:00"
     },
     {
       "id": "8742d72bd33f03a724809542a766f7d4",
@@ -1483,7 +2093,7 @@
       "homeTeam": "Real Betis",
       "awayTeam": "Como",
       "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
-      "status": "pending",
+      "status": "settled",
       "pred": {
         "pHome": 0.2552,
         "pDraw": 0.1963,
@@ -1499,7 +2109,13 @@
         "away": 2.58,
         "over25": 1.52,
         "under25": 2.57
-      }
+      },
+      "finalScore": "0-0",
+      "actualResult": "draw",
+      "actualOver25": false,
+      "brier1x2": 1.0119,
+      "brierOU25": 0.6801,
+      "settledAt": "2026-12-10T00:38:11.722397+00:00"
     },
     {
       "id": "02ef18ded1d7ed2c53c83802f1b260a4",
@@ -1508,7 +2124,7 @@
       "homeTeam": "ŠK Slovan Bratislava",
       "awayTeam": "Shakhtar Donetsk",
       "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
-      "status": "pending",
+      "status": "settled",
       "pred": {
         "pHome": 0.1035,
         "pDraw": 0.2066,
@@ -1522,7 +2138,10 @@
           "market": "away",
           "prob": 0.6899,
           "oddsTaken": 1.7,
-          "evPct": 17.28
+          "evPct": 17.28,
+          "won": true,
+          "profitU": 0.7,
+          "clvPct": 3.03
         }
       ],
       "closingOdds": {
@@ -1531,7 +2150,13 @@
         "away": 1.65,
         "over25": 1.73,
         "under25": 2.32
-      }
+      },
+      "finalScore": "0-3",
+      "actualResult": "away",
+      "actualOver25": true,
+      "brier1x2": 0.1496,
+      "brierOU25": 0.275,
+      "settledAt": "2026-12-10T00:38:11.722397+00:00"
     },
     {
       "id": "9aeb221243f84003c1857479e76c7c09",
@@ -1572,7 +2197,7 @@
       "homeTeam": "AS Roma",
       "awayTeam": "Sporting Lisbon",
       "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
-      "status": "pending",
+      "status": "settled",
       "pred": {
         "pHome": 0.3498,
         "pDraw": 0.2099,
@@ -1586,13 +2211,19 @@
           "market": "draw",
           "prob": 0.2099,
           "oddsTaken": 5.0,
-          "evPct": 4.96
+          "evPct": 4.96,
+          "won": true,
+          "profitU": 4.0,
+          "clvPct": 1.01
         },
         {
           "market": "over25",
           "prob": 0.7261,
           "oddsTaken": 1.45,
-          "evPct": 5.28
+          "evPct": 5.28,
+          "won": false,
+          "profitU": -1.0,
+          "clvPct": 2.11
         }
       ],
       "closingOdds": {
@@ -1601,7 +2232,13 @@
         "away": 6.21,
         "over25": 1.42,
         "under25": 2.91
-      }
+      },
+      "finalScore": "0-0",
+      "actualResult": "draw",
+      "actualOver25": false,
+      "brier1x2": 0.9404,
+      "brierOU25": 0.5272,
+      "settledAt": "2026-12-10T00:38:11.722397+00:00"
     },
     {
       "id": "c37eddcccf96c6e365db48d92361243e",
@@ -1610,7 +2247,7 @@
       "homeTeam": "Aston Villa",
       "awayTeam": "Paris Saint Germain",
       "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
-      "status": "pending",
+      "status": "settled",
       "pred": {
         "pHome": 0.1535,
         "pDraw": 0.1699,
@@ -1624,7 +2261,10 @@
           "market": "over25",
           "prob": 0.798,
           "oddsTaken": 1.47,
-          "evPct": 17.3
+          "evPct": 17.3,
+          "won": false,
+          "profitU": -1.0,
+          "clvPct": 2.08
         }
       ],
       "closingOdds": {
@@ -1633,7 +2273,13 @@
         "away": 1.93,
         "over25": 1.44,
         "under25": 2.82
-      }
+      },
+      "finalScore": "1-1",
+      "actualResult": "draw",
+      "actualOver25": false,
+      "brier1x2": 1.1704,
+      "brierOU25": 0.6368,
+      "settledAt": "2026-12-10T00:38:11.722397+00:00"
     },
     {
       "id": "2f13c5da1a2d2a94e4ceb59feca66992",
@@ -1642,7 +2288,7 @@
       "homeTeam": "Barcelona",
       "awayTeam": "Manchester City",
       "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
-      "status": "pending",
+      "status": "settled",
       "pred": {
         "pHome": 0.575,
         "pDraw": 0.1819,
@@ -1656,13 +2302,19 @@
           "market": "home",
           "prob": 0.575,
           "oddsTaken": 1.97,
-          "evPct": 13.27
+          "evPct": 13.27,
+          "won": true,
+          "profitU": 0.97,
+          "clvPct": -1.01
         },
         {
           "market": "over25",
           "prob": 0.8596,
           "oddsTaken": 1.23,
-          "evPct": 5.73
+          "evPct": 5.73,
+          "won": true,
+          "profitU": 0.23,
+          "clvPct": -4.65
         }
       ],
       "closingOdds": {
@@ -1671,7 +2323,13 @@
         "away": 3.31,
         "over25": 1.29,
         "under25": 3.66
-      }
+      },
+      "finalScore": "2-1",
+      "actualResult": "home",
+      "actualOver25": true,
+      "brier1x2": 0.2728,
+      "brierOU25": 0.0197,
+      "settledAt": "2026-12-10T00:38:11.722397+00:00"
     },
     {
       "id": "87632464088d5ba058a6778feb2dc1a7",
@@ -1680,7 +2338,7 @@
       "homeTeam": "Bayern Munich",
       "awayTeam": "Slavia Praha",
       "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
-      "status": "pending",
+      "status": "settled",
       "pred": {
         "pHome": 0.8146,
         "pDraw": 0.1183,
@@ -1694,7 +2352,10 @@
           "market": "draw",
           "prob": 0.1183,
           "oddsTaken": 10.0,
-          "evPct": 18.28
+          "evPct": 18.28,
+          "won": false,
+          "profitU": -1.0,
+          "clvPct": 0.5
         }
       ],
       "closingOdds": {
@@ -1703,7 +2364,13 @@
         "away": 17.28,
         "over25": 1.21,
         "under25": 4.5
-      }
+      },
+      "finalScore": "3-5",
+      "actualResult": "away",
+      "actualOver25": true,
+      "brier1x2": 1.5479,
+      "brierOU25": 0.0483,
+      "settledAt": "2026-12-10T00:38:11.722397+00:00"
     },
     {
       "id": "be2b45def43d95fa2344420b4290e22c",
@@ -1712,7 +2379,7 @@
       "homeTeam": "Napoli",
       "awayTeam": "Club Brugge",
       "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
-      "status": "pending",
+      "status": "settled",
       "pred": {
         "pHome": 0.2379,
         "pDraw": 0.1553,
@@ -1728,7 +2395,13 @@
         "away": 3.95,
         "over25": 1.42,
         "under25": 2.91
-      }
+      },
+      "finalScore": "2-1",
+      "actualResult": "home",
+      "actualOver25": true,
+      "brier1x2": 0.9731,
+      "brierOU25": 0.0227,
+      "settledAt": "2026-12-10T00:38:11.722397+00:00"
     },
     {
       "id": "afc6d69dfe736e86d3cab235f91c2c27",
@@ -1737,7 +2410,7 @@
       "homeTeam": "Manchester United",
       "awayTeam": "RB Leipzig",
       "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
-      "status": "pending",
+      "status": "settled",
       "pred": {
         "pHome": 0.5309,
         "pDraw": 0.209,
@@ -1751,13 +2424,19 @@
           "market": "home",
           "prob": 0.5309,
           "oddsTaken": 2.06,
-          "evPct": 9.37
+          "evPct": 9.37,
+          "won": false,
+          "profitU": -1.0,
+          "clvPct": 4.04
         },
         {
           "market": "over25",
           "prob": 0.7689,
           "oddsTaken": 1.34,
-          "evPct": 3.04
+          "evPct": 3.04,
+          "won": false,
+          "profitU": -1.0,
+          "clvPct": 1.52
         }
       ],
       "closingOdds": {
@@ -1766,7 +2445,13 @@
         "away": 3.41,
         "over25": 1.32,
         "under25": 3.46
-      }
+      },
+      "finalScore": "1-1",
+      "actualResult": "draw",
+      "actualOver25": false,
+      "brier1x2": 0.9752,
+      "brierOU25": 0.5912,
+      "settledAt": "2026-12-10T00:38:11.722397+00:00"
     },
     {
       "id": "85c1782488b30523109ebc391efbd6b0",
@@ -1775,7 +2460,7 @@
       "homeTeam": "Viking FK",
       "awayTeam": "Feyenoord",
       "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
-      "status": "pending",
+      "status": "settled",
       "pred": {
         "pHome": 0.4536,
         "pDraw": 0.2381,
@@ -1791,7 +2476,13 @@
         "away": 2.89,
         "over25": 1.35,
         "under25": 3.26
-      }
+      },
+      "finalScore": "3-2",
+      "actualResult": "home",
+      "actualOver25": true,
+      "brier1x2": 0.4503,
+      "brierOU25": 0.1041,
+      "settledAt": "2026-12-10T00:38:11.722397+00:00"
     },
     {
       "id": "0e4ac9baa85b97d437b08b2f6a66e633",
@@ -1800,7 +2491,7 @@
       "homeTeam": "Villarreal",
       "awayTeam": "Sabah FK",
       "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
-      "status": "pending",
+      "status": "settled",
       "pred": {
         "pHome": 0.7094,
         "pDraw": 0.16,
@@ -1816,7 +2507,13 @@
         "away": 13.25,
         "over25": 1.22,
         "under25": 4.36
-      }
+      },
+      "finalScore": "4-2",
+      "actualResult": "home",
+      "actualOver25": true,
+      "brier1x2": 0.1271,
+      "brierOU25": 0.0571,
+      "settledAt": "2026-12-10T00:38:11.722397+00:00"
     },
     {
       "id": "dce7c3c907eb304c1884dc9f87ecda2f",
