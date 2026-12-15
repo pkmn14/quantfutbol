@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-14T01:35:26.442623+00:00",
+  "updatedAt": "2026-12-15T07:23:09.653413+00:00",
   "summary": {
-    "totalTracked": 169,
-    "pending": 51,
+    "totalTracked": 172,
+    "pending": 53,
     "global": {
-      "settled": 118,
-      "brier1x2": 0.6576,
-      "brierOU25": 0.2312,
-      "simBets": 144,
-      "simWins": 61,
-      "simProfitU": -2.21,
-      "simRoiPct": -1.53,
-      "avgClvPct": 2.54
+      "settled": 119,
+      "brier1x2": 0.6578,
+      "brierOU25": 0.23,
+      "simBets": 146,
+      "simWins": 62,
+      "simProfitU": -0.83,
+      "simRoiPct": -0.57,
+      "avgClvPct": 2.58
     },
     "byLeague": {
       "Brasileirão Serie A": {
@@ -45,14 +45,14 @@
         "avgClvPct": 3.26
       },
       "LaLiga": {
-        "settled": 19,
-        "brier1x2": 0.5823,
-        "brierOU25": 0.2209,
-        "simBets": 29,
-        "simWins": 10,
-        "simProfitU": -6.57,
-        "simRoiPct": -22.66,
-        "avgClvPct": 3.69
+        "settled": 20,
+        "brier1x2": 0.587,
+        "brierOU25": 0.214,
+        "simBets": 31,
+        "simWins": 11,
+        "simProfitU": -5.19,
+        "simRoiPct": -16.74,
+        "avgClvPct": 3.8
       },
       "Premier League": {
         "settled": 30,
@@ -77,6 +77,114 @@
     }
   },
   "records": [
+    {
+      "id": "2d1953b6e59e78fc4fa48b33501f0ed4",
+      "league": "Serie A",
+      "date": "2026-12-18T19:45:00Z",
+      "homeTeam": "Lecce",
+      "awayTeam": "Inter Milan",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.0633,
+        "pDraw": 0.1085,
+        "pAway": 0.8282,
+        "pOver25": 0.8157,
+        "pUnder25": 0.1843,
+        "pinnacleWeight": 0.3
+      },
+      "picks": [
+        {
+          "market": "away",
+          "prob": 0.8282,
+          "oddsTaken": 1.34,
+          "evPct": 10.98
+        },
+        {
+          "market": "over25",
+          "prob": 0.8157,
+          "oddsTaken": 1.4,
+          "evPct": 14.19
+        }
+      ],
+      "closingOdds": {
+        "home": 9.12,
+        "draw": 6.31,
+        "away": 1.3,
+        "over25": 1.4,
+        "under25": 3.0
+      }
+    },
+    {
+      "id": "026080c40e97796947786400a5843ec9",
+      "league": "Bundesliga",
+      "date": "2026-12-18T19:30:00Z",
+      "homeTeam": "Bayern Munich",
+      "awayTeam": "Werder Bremen",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.6822,
+        "pDraw": 0.1842,
+        "pAway": 0.1336,
+        "pOver25": 0.6715,
+        "pUnder25": 0.3285,
+        "pinnacleWeight": 0.3
+      },
+      "picks": [
+        {
+          "market": "draw",
+          "prob": 0.1842,
+          "oddsTaken": 6.4,
+          "evPct": 17.92
+        },
+        {
+          "market": "away",
+          "prob": 0.1336,
+          "oddsTaken": 7.8,
+          "evPct": 4.18
+        }
+      ],
+      "closingOdds": {
+        "home": 1.35,
+        "draw": 6.09,
+        "away": 7.52,
+        "over25": 1.26,
+        "under25": 3.99
+      }
+    },
+    {
+      "id": "a59c135ff20f24b122d68dc19653f8b5",
+      "league": "Serie A",
+      "date": "2026-12-18T17:30:00Z",
+      "homeTeam": "Frosinone",
+      "awayTeam": "Lazio",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.2396,
+        "pDraw": 0.211,
+        "pAway": 0.5495,
+        "pOver25": 0.7601,
+        "pUnder25": 0.2399,
+        "pinnacleWeight": 0.3
+      },
+      "picks": [
+        {
+          "market": "over25",
+          "prob": 0.7601,
+          "oddsTaken": 1.36,
+          "evPct": 3.38
+        }
+      ],
+      "closingOdds": {
+        "home": 3.04,
+        "draw": 3.9,
+        "away": 2.24,
+        "over25": 1.36,
+        "under25": 3.2
+      }
+    },
     {
       "id": "3687b7421ae896a7d4f204ac3a424207",
       "league": "Premier League",
@@ -109,7 +217,7 @@
       "homeTeam": "Espanyol",
       "awayTeam": "Celta Vigo",
       "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
-      "status": "pending",
+      "status": "settled",
       "pred": {
         "pHome": 0.4122,
         "pDraw": 0.3353,
@@ -123,13 +231,19 @@
           "market": "home",
           "prob": 0.4122,
           "oddsTaken": 2.74,
-          "evPct": 12.94
+          "evPct": 12.94,
+          "won": false,
+          "profitU": -1.0,
+          "clvPct": 4.58
         },
         {
           "market": "draw",
           "prob": 0.3353,
           "oddsTaken": 3.38,
-          "evPct": 13.34
+          "evPct": 13.34,
+          "won": true,
+          "profitU": 2.38,
+          "clvPct": 6.29
         }
       ],
       "closingOdds": {
@@ -138,7 +252,13 @@
         "away": 2.99,
         "over25": 2.26,
         "under25": 1.81
-      }
+      },
+      "finalScore": "1-1",
+      "actualResult": "draw",
+      "actualOver25": false,
+      "brier1x2": 0.6755,
+      "brierOU25": 0.0844,
+      "settledAt": "2026-12-15T07:23:09.653413+00:00"
     },
     {
       "id": "69e8360e54f526b39c6a48eb5082592d",
