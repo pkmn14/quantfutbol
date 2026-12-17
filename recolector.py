@@ -10,6 +10,13 @@ import unicodedata
 from datetime import datetime, timezone, timedelta
 import requests
 
+# PARCHE 4: Dixon-Coles con factor de nivel de goles (si falla, el recolector sigue como antes)
+try:
+    import dc_modelo
+except Exception as _e_dc:
+    dc_modelo = None
+    print(f"[DC] Modelo Dixon-Coles no disponible: {_e_dc}")
+
 # ==========================================
 # CONFIGURACIÓN PRINCIPAL (QUANTFUTBOL V5)
 # ==========================================
@@ -21,6 +28,13 @@ SPORTAPI_BASE = "https://api.sportapi.ai/api/v1/football"
 MAX_PARTIDOS_DIA = 35
 HORAS_ADELANTO = 96  # Próximas 96 horas (4 días)
 HISTORIAL_FILE = "historial_calibracion.json"
+
+# PARCHE 3: medias de liga reales (local/visita) calculadas con Football-Data
+USAR_MEDIAS_REALES = True      # False = vuelve a las medias fijas de LIGAS_OBJETIVO
+MEDIAS_MIN_PARTIDOS = 40       # con menos partidos se ignora la muestra
+MEDIAS_PARTIDOS_PLENO = 200    # partidos para alcanzar el peso maximo
+MEDIAS_PESO_MAX = 0.50         # peso maximo de la media real frente a la fija
+FD_MEDIAS_SEDE = {}            # fd_code -> (media goles local, media goles visita, n)
 
 # Ligas domésticas primero para alimentar el pool de estadísticas de las Copas
 LIGAS_OBJETIVO = [
@@ -386,6 +400,8 @@ def calcular_prediccion_modelo(match_obj):
         "pOver25": round(p_over25, 4),
         "pUnder25": round(p_under25, 4),
         "pinnacleWeight": w_pin,
+        "lamH": round(lam_h, 3),
+        "lamA": round(lam_a, 3),
         "picks": picks,
     }
 
@@ -442,6 +458,68 @@ def buscar_marcador_final(record, pools):
     return None
 
 
+def resumir_dc_vs_mercado(settled):
+    """Compara 1X2 del Dixon-Coles, del modelo anterior y del mercado (cierre sin vig) en los registros
+    liquidados que tienen dcPred. Sugiere un peso para mezclar DC con el mercado cuando hay 200+ partidos (con menos es ruido)."""
+    idx = {"home": 0, "draw": 1, "away": 2}
+    filas = []
+    for r in settled:
+        try:
+            dcp, cl = r.get("dcPred"), r.get("closingOdds") or {}
+            if not dcp or not dcp.get("equiposOK") or r.get("actualResult") not in idx:
+                continue
+            inv = [1.0 / float(cl["home"]), 1.0 / float(cl["draw"]), 1.0 / float(cl["away"])]
+            s = sum(inv)
+            gh, ga = [int(x) for x in str(r["finalScore"]).split("-")]
+            filas.append((idx[r["actualResult"]],
+                          [dcp["pHome"], dcp["pDraw"], dcp["pAway"]],
+                          [r["pred"]["pHome"], r["pred"]["pDraw"], r["pred"]["pAway"]],
+                          [x / s for x in inv],
+                          float(dcp["lamH"]) + float(dcp["lamA"]), gh + ga))
+        except Exception:
+            continue
+    n = len(filas)
+    if n == 0:
+        return {"n": 0}
+
+    def brier(p, o): return sum((p[i] - (1.0 if i == o else 0.0)) ** 2 for i in range(3))
+    def logloss(p, o): return -math.log(max(1e-9, p[o]))
+    def prom(f): return sum(f(x) for x in filas) / n
+
+    out = {
+        "n": n,
+        "brier1x2": {"dixonColes": round(prom(lambda x: brier(x[1], x[0])), 4),
+                     "modeloAnterior": round(prom(lambda x: brier(x[2], x[0])), 4),
+                     "mercado": round(prom(lambda x: brier(x[3], x[0])), 4)},
+        "logLoss": {"dixonColes": round(prom(lambda x: logloss(x[1], x[0])), 4),
+                    "modeloAnterior": round(prom(lambda x: logloss(x[2], x[0])), 4),
+                    "mercado": round(prom(lambda x: logloss(x[3], x[0])), 4)},
+        "golesEsperadosDC": round(prom(lambda x: x[4]), 2),
+        "golesReales": round(prom(lambda x: x[5]), 2),
+        "pesoSugeridoDC": None,
+    }
+    out["sesgoGolesPct"] = round((out["golesEsperadosDC"] / out["golesReales"] - 1.0) * 100.0, 1) if out["golesReales"] else None
+    if n >= 2:
+        difs = [brier(x[1], x[0]) - brier(x[3], x[0]) for x in filas]
+        media = sum(difs) / n
+        var = sum((d - media) ** 2 for d in difs) / (n - 1)
+        # negativo = el DC lo hace mejor que el mercado; solo es concluyente si |media| supera ~2 errores estandar
+        out["difBrierDcMenosMercado"] = {"media": round(media, 4), "errorEstandar": round(math.sqrt(var / n), 4)}
+    if n >= 200:
+        mejor_w, mejor_ll = 0.0, None
+        for k in range(0, 11):
+            w = k / 10.0
+            ll = 0.0
+            for o, pdc, _, pm, _, _ in filas:
+                z = [math.exp(w * math.log(max(1e-9, pdc[i])) + (1 - w) * math.log(max(1e-9, pm[i]))) for i in range(3)]
+                ll += -math.log(max(1e-9, z[o] / sum(z)))
+            ll /= n
+            if mejor_ll is None or ll < mejor_ll - 1e-12:
+                mejor_w, mejor_ll = w, ll
+        out["pesoSugeridoDC"] = mejor_w
+    return out
+
+
 def calcular_resumen_calibracion(records):
     settled = [r for r in records if r.get("status") == "settled"]
 
@@ -482,6 +560,7 @@ def calcular_resumen_calibracion(records):
         "pending": sum(1 for r in records if r.get("status") == "pending"),
         "global": resumir_grupo(settled),
         "byLeague": por_liga,
+        "dcVsMercado": resumir_dc_vs_mercado(settled),
     }
 
 
@@ -638,6 +717,7 @@ def obtener_historial_football_data(fd_code):
     url = f"https://api.football-data.org/v4/competitions/{fd_code}/matches"
     historial, totales_equipo = {}, {}
     goles_liga, partidos_validos = 0, 0
+    goles_local, goles_visita = 0, 0
 
     try:
         r = requests.get(url, headers=HEADERS_FD, params={"status": "FINISHED"}, timeout=20)
@@ -658,6 +738,8 @@ def obtener_historial_football_data(fd_code):
 
             partidos_validos += 1
             goles_liga += (gh + ga)
+            goles_local += gh
+            goles_visita += ga
             fecha = m.get("utcDate", "")
             h_team, a_team = m.get("homeTeam", {}), m.get("awayTeam", {})
             h_name = h_team.get("name") or h_team.get("shortName") or ""
@@ -683,6 +765,7 @@ def obtener_historial_football_data(fd_code):
             t: {"gf_pg": v["gf"] / max(1, v["pj"]), "ga_pg": v["ga"] / max(1, v["pj"])}
             for t, v in totales_equipo.items()
         }
+        FD_MEDIAS_SEDE[fd_code] = (goles_local / max(1, partidos_validos), goles_visita / max(1, partidos_validos), partidos_validos)
         print(f"  [Football-Data] {fd_code}: {partidos_validos} partidos | Media/equipo: {avg_g_equipo:.2f}")
         return historial, ratings_rivales, avg_g_equipo
     except Exception as e:
@@ -999,10 +1082,31 @@ def buscar_elo(nombre_equipo, elo_map):
 # ==========================================
 # 5. FLUJO PRINCIPAL + AUTO-CALIBRACIÓN
 # ==========================================
+def medias_liga_efectivas(cfg):
+    """Mezcla las medias fijas de la liga con las reales de Football-Data.
+    Si algo falla o la muestra es chica, devuelve las medias fijas."""
+    base_h, base_a = cfg["avg_h"], cfg["avg_a"]
+    if not USAR_MEDIAS_REALES:
+        return base_h, base_a
+    try:
+        real_h, real_a, n = FD_MEDIAS_SEDE.get(cfg.get("fd_code"), (0, 0, 0))
+        if n < MEDIAS_MIN_PARTIDOS or real_h <= 0 or real_a <= 0:
+            return base_h, base_a
+        w = min(MEDIAS_PESO_MAX, n / MEDIAS_PARTIDOS_PLENO)
+        ef_h = clamp((1 - w) * base_h + w * real_h, 0.8 * base_h, 1.3 * base_h)
+        ef_a = clamp((1 - w) * base_a + w * real_a, 0.8 * base_a, 1.3 * base_a)
+        print(f"  [Medias liga] {cfg['nombre']}: local {base_h:.2f}->{ef_h:.2f} | visita {base_a:.2f}->{ef_a:.2f} (n={n}, peso real {w:.2f})")
+        return round(ef_h, 3), round(ef_a, 3)
+    except Exception as e:
+        print(f"  [Aviso medias liga] {cfg.get('nombre')}: {e}")
+        return base_h, base_a
+
+
 def main():
     ahora_utc = datetime.now(timezone.utc)
     limite_utc = ahora_utc + timedelta(hours=HORAS_ADELANTO)
     hoy = ahora_utc.strftime("%Y-%m-%d")
+    dc_total = 0
     print(f"Iniciando QuantFutbol V5 (Odds + Football-Data + SportAPI + ESPN) desde {hoy} (+{HORAS_ADELANTO}h)")
 
     prev_odds_map = cargar_cuotas_previas("partidos_hoy.json")
@@ -1060,6 +1164,7 @@ def main():
             continue
 
         fd_hist, fd_ratings, avg_liga_fd = obtener_historial_football_data(cfg["fd_code"])
+        avg_h_ef, avg_a_ef = medias_liga_efectivas(cfg)
         espn_tablas = obtener_standings_espn(cfg["espn"]) if eventos else {}
         espn_recientes, espn_ciudades, espn_formas = obtener_recientes_y_ciudades_espn(cfg["espn"], ahora_utc)
 
@@ -1090,21 +1195,21 @@ def main():
             tag_a = "SportAPI + ESPN" if tiene_sa_a else "ESPN"
 
             if hist_h and len(hist_h) >= 4:
-                stats_h = calcular_desde_historial(hist_h, True, fecha_iso, cfg["avg_h"], cfg["avg_a"], fd_ratings or global_fd_ratings, avg_liga_fd)
+                stats_h = calcular_desde_historial(hist_h, True, fecha_iso, avg_h_ef, avg_a_ef, fd_ratings or global_fd_ratings, avg_liga_fd)
             else:
                 stats_h = construir_metricas_espn_y_sportapi(
                     home_name, True, global_espn_tablas, global_espn_hist,
                     espn_formas if buscar_equipo(home_name, espn_formas) else global_espn_formas,
-                    fecha_iso, cfg["avg_h"], cfg["avg_a"], fuente_tag=tag_h,
+                    fecha_iso, avg_h_ef, avg_a_ef, fuente_tag=tag_h,
                 )
 
             if hist_a and len(hist_a) >= 4:
-                stats_a = calcular_desde_historial(hist_a, False, fecha_iso, cfg["avg_h"], cfg["avg_a"], fd_ratings or global_fd_ratings, avg_liga_fd)
+                stats_a = calcular_desde_historial(hist_a, False, fecha_iso, avg_h_ef, avg_a_ef, fd_ratings or global_fd_ratings, avg_liga_fd)
             else:
                 stats_a = construir_metricas_espn_y_sportapi(
                     away_name, False, global_espn_tablas, global_espn_hist,
                     espn_formas if buscar_equipo(away_name, espn_formas) else global_espn_formas,
-                    fecha_iso, cfg["avg_h"], cfg["avg_a"], fuente_tag=tag_a,
+                    fecha_iso, avg_h_ef, avg_a_ef, fuente_tag=tag_a,
                 )
 
             cuotas, steam_moves = extraer_cuotas_evento(ev, prev_odds_map.get(ev_id, {}))
@@ -1134,8 +1239,8 @@ def main():
                     "awayGoalsAgainst": stats_a["ga"],
                     "awayXG": stats_a["xg"],
                     "awayXGA": stats_a["xga"],
-                    "leagueAvgHome": cfg["avg_h"],
-                    "leagueAvgAway": cfg["avg_a"],
+                    "leagueAvgHome": avg_h_ef,
+                    "leagueAvgAway": avg_a_ef,
                 },
                 "context": {
                     "homeElo": elo_h,
@@ -1157,6 +1262,14 @@ def main():
                 },
                 "odds": cuotas,
             }
+            dc_pred = None
+            if dc_modelo is not None:
+                dc_pred = dc_modelo.predecir(cfg.get("fd_code"), home_name, away_name)
+                if dc_pred:
+                    partido_obj["dc"] = dc_pred
+                    dc_total += 1
+                    if not dc_pred.get("equiposOK"):
+                        print(f"  [DC] Aviso: equipo sin emparejar en {cfg['nombre']}: {home_name} / {away_name}")
             partidos_salida.append(partido_obj)
 
             if ev_id not in records_by_id:
@@ -1173,8 +1286,11 @@ def main():
                         "pHome": pred["pHome"], "pDraw": pred["pDraw"], "pAway": pred["pAway"],
                         "pOver25": pred["pOver25"], "pUnder25": pred["pUnder25"],
                         "pinnacleWeight": pred["pinnacleWeight"],
+                        "lamH": pred["lamH"], "lamA": pred["lamA"],
                     },
                     "picks": pred["picks"],
+                    "dcPred": ({k: dc_pred[k] for k in ("pHome", "pDraw", "pAway", "pOver25", "lamH", "lamA", "k", "equiposOK")}
+                               if dc_pred else None),
                     "closingOdds": {
                         "home": cuotas["pinnacle_home"] or cuotas["home"],
                         "draw": cuotas["pinnacle_draw"] or cuotas["draw"],
@@ -1249,6 +1365,8 @@ def main():
         json.dump({"updatedAt": ahora_utc.isoformat(), "summary": resumen, "records": lista_records}, fp, ensure_ascii=False, indent=2)
 
     print(f"\nListo. partidos_hoy.json: {len(partidos_salida)} partidos | Calibración: {len(lista_records)} registrados, {liquidados_hoy} liquidados hoy.")
+    if dc_modelo is not None:
+        print(f"[DC] Dixon-Coles aplicado a {dc_total} de {len(partidos_salida)} partidos.")
 
 
 if __name__ == "__main__":

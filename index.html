@@ -1748,6 +1748,10 @@
       };
       var mktLamCache = {};
 
+      /* PARCHE C — Si el recolector trae el Dixon-Coles (m.dc), sus lambdas reemplazan a la formula anterior
+         como "modelo". Apagar: USAR_DC_JSON = false. */
+      var USAR_DC_JSON = true;
+
       // [P(local), P(empate), P(visita), P(over 2.5)] con la matriz Dixon-Coles normalizada
       function dcProbs4(lh, la, rho) {
         var eH = Math.exp(-lh), eA = Math.exp(-la);
@@ -1865,9 +1869,16 @@
         if (hRest <= 3) lamH *= 0.94;
         if (aRest <= 3) lamA *= 0.94;
 
+        // PARCHE C: lambdas del Dixon-Coles del recolector (con factor de nivel de goles) como modelo
+        var lamDc = false, dcm = m.dc;
+        if (USAR_DC_JSON && dcm && dcm.equiposOK && isFinite(Number(dcm.lamH)) && isFinite(Number(dcm.lamA)) &&
+            Number(dcm.lamH) > 0 && Number(dcm.lamA) > 0) {
+          lamH = Number(dcm.lamH); lamA = Number(dcm.lamA); lamDc = true;
+        }
+
         // PARCHE A: escalar ambas lambdas para acercar el total de goles al del mercado
         var lamHRaw = lamH, lamARaw = lamA, kTotal = 1;
-        if (ANCLA_TOTAL.enabled) {
+        if (ANCLA_TOTAL.enabled && !lamDc) {
           try {
             var aPo = Number(odds.pinnacle_over25), aPu = Number(odds.pinnacle_under25);
             var aPeso = ANCLA_TOTAL.wPinnacle;
@@ -2101,6 +2112,7 @@
           lamARaw: lamARaw,
           kTotal: kTotal,
           lamSource: lamSource,
+          lamDc: lamDc,
           mktFitErr: mktFitErr,
           injH: injH,
           injA: injA,
@@ -2852,7 +2864,7 @@
           '<span class="mono c-muted" style="font-size:11.5px;">' + esc(fmtDateLocal(match.date)) + "</span>" +
           '<span class="badge ' + (a.isEspn ? "b-amber" : "b-green") + '">' + esc(ctx.dataSource || "Datos") + "</span>" +
           '<span class="badge b-gray">Ancla ' + Math.round(a.wPin * 100) + "%</span>" +
-          (a.lamSource.indexOf("mercado") === 0 ? '<span class="badge b-cyan">λ mercado</span>' : '<span class="badge b-gray">λ modelo</span>');
+          (a.lamSource.indexOf("mercado") === 0 ? '<span class="badge b-cyan">λ mercado</span>' : (a.lamDc ? '<span class="badge b-gray">λ Dixon-Coles</span>' : '<span class="badge b-gray">λ modelo</span>'));
 
         var steamHtml = a.steamList.length > 0
           ? '<div class="steam-banner">🔥 Caída brusca de cuota (Steam Move): ' + a.steamList.map(function (s) {
