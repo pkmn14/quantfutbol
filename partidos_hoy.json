@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-17T01:09:41.872486+00:00",
+  "updatedAt": "2026-12-17T02:30:35.861582+00:00",
   "date": "2026-12-17",
   "matches": [
     {
@@ -880,7 +880,7 @@
       },
       "odds": {
         "home": 1.92,
-        "draw": 4.09,
+        "draw": 4.11,
         "away": 4.4,
         "over25": 1.71,
         "under25": 2.38,
@@ -938,7 +938,7 @@
         "home": 3.2,
         "draw": 3.7,
         "away": 2.37,
-        "over25": 1.8,
+        "over25": 1.81,
         "under25": 2.2,
         "btts_yes": 0,
         "btts_no": 0,
@@ -1887,7 +1887,7 @@
         "recommendedPinnacleWeight": 0.3
       },
       "odds": {
-        "home": 2.5,
+        "home": 2.52,
         "draw": 3.38,
         "away": 3.25,
         "over25": 2.34,
