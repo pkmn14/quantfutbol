@@ -11,11 +11,12 @@ from datetime import datetime, timezone, timedelta
 import requests
 
 # ==========================================
-# CONFIGURACIÓN PRINCIPAL (QUANTFUTBOL V5.1)
+# CONFIGURACIÓN PRINCIPAL (QUANTFUTBOL V5)
 # ==========================================
 ODDS_API_KEY = os.environ.get("ODDS_API_KEY", "")
 FOOTBALL_DATA_KEY = os.environ.get("FOOTBALL_DATA_KEY", "")
 SPORTAPI_KEY = os.environ.get("SPORTAPI_KEY", "")
+SPORTAPI_BASE = "https://api.sportapi.ai/api/v1/football"
 
 MAX_PARTIDOS_DIA = 35
 HORAS_ADELANTO = 96  # Próximas 96 horas (4 días)
@@ -25,8 +26,7 @@ HISTORIAL_FILE = "historial_calibracion.json"
 LIGAS_OBJETIVO = [
     # --- SUDAMÉRICA ---
     {"nombre": "Liga Profesional Argentina", "odds_key": "soccer_argentina_primera_division", "fd_code": None,  "espn": "arg.1",                 "sportapi_query": "Liga Profesional",   "avg_h": 1.28, "avg_a": 0.94},
-    {"nombre": "Copa Argentina",             "odds_key": None,                                "fd_code": None,  "espn": "arg.copa",              "sportapi_query": "Copa Argentina",     "avg_h": 1.32, "avg_a": 0.92},
-    {"nombre": "Brasileirão Serie A",        "odds_key": "soccer_brazil_campeonato",          "fd_code": "BSA", "espn": "bra.1",                 "sportapi_query": None,                 "avg_h": 1.48, "avg_a": 1.02},
+{"nombre": "Copa Argentina",             "odds_key": None,                                "fd_code": None,  "espn": "arg.copa",              "sportapi_query": "Copa Argentina",     "avg_h": 1.32, "avg_a": 0.92},    {"nombre": "Brasileirão Serie A",        "odds_key": "soccer_brazil_campeonato",          "fd_code": "BSA", "espn": "bra.1",                 "sportapi_query": None,                 "avg_h": 1.48, "avg_a": 1.02},
     # --- EUROPA ---
     {"nombre": "Premier League",             "odds_key": "soccer_epl",                        "fd_code": "PL",  "espn": "eng.1",                 "sportapi_query": None,                 "avg_h": 1.62, "avg_a": 1.32},
     {"nombre": "LaLiga",                     "odds_key": "soccer_spain_la_liga",              "fd_code": "PD",  "espn": "esp.1",                 "sportapi_query": None,                 "avg_h": 1.48, "avg_a": 1.12},
@@ -212,7 +212,7 @@ def obtener_datos_sportapi(ahora_utc):
 
     ligas_lista = extraer_lista_eventos_sportapi(payload_ligas)
     if not ligas_lista:
-        print("  [SportAPI] No se pudo leer el catálogo de ligas (usando respaldo ESPN).")
+        print("  [SportAPI] No se pudo leer el catálogo de ligas (revisa ruta o key en sportapi.ai).")
         return [], {}, {}
 
     ligas_arg = []
@@ -290,7 +290,6 @@ def calcular_prediccion_modelo(match_obj):
     rho = -0.10
     w_pin = ctx.get("recommendedPinnacleWeight", 0.30)
 
-    # Usar las medias reales dinámicas de la liga
     avg_h = max(0.5, st["leagueAvgHome"])
     avg_a = max(0.5, st["leagueAvgAway"])
 
@@ -299,9 +298,8 @@ def calcular_prediccion_modelo(match_obj):
     a_att = w_xg * st["awayXG"] + (1 - w_xg) * st["awayGoalsFor"]
     a_def = w_xg * st["awayXGA"] + (1 - w_xg) * st["awayGoalsAgainst"]
 
-    # Fórmula estándar Dixon-Coles sin doble penalización
-    lam_h = (h_att / avg_h) * (a_def / avg_a) * avg_h
-    lam_a = (a_att / avg_a) * (h_def / avg_h) * avg_a
+    lam_h = (h_att / avg_h) * (a_def / avg_h) * avg_h
+    lam_a = (a_att / avg_a) * (h_def / avg_a) * avg_a
 
     elo_diff = clamp(ctx["homeElo"] - ctx["awayElo"], -400, 400)
     elo_mult = math.exp(elo_diff / 1200.0)
@@ -603,6 +601,7 @@ def extraer_cuotas_evento(evento, prev_odds):
                             if es_pin: cuotas["pinnacle_under25"] = price
                             cuotas["under25"] = max(cuotas["under25"], price)
 
+    # Si vino desde SportAPI sin cuotas de The Odds API, usa las cuotas de SportAPI si existen
     sa_odds = evento.get("sa_odds") or {}
     for campo in ("home", "draw", "away", "over25", "under25"):
         if cuotas[campo] == 0 and sa_odds.get(campo, 0) > 1.01:
@@ -891,6 +890,7 @@ def construir_metricas_espn_y_sportapi(nombre_equipo, es_local, tabla_espn, hist
         xga_final = round((ga_raw * info["pj"] + 4.5 * base_ga) / (info["pj"] + 4.5), 2)
         pseudo_elo = round(1380 + (info["ppg"] * 115) + (info["gd_pg"] * 45))
     elif len(partidos) >= 3:
+        # Si es equipo de ascenso/Copa Argentina sin tabla en primera, calcula desde su historial reciente SportAPI/ESPN
         gf_rec_avg = sum(p["gf"] for p in partidos[:8]) / min(8, len(partidos))
         ga_rec_avg = sum(p["ga"] for p in partidos[:8]) / min(8, len(partidos))
         gf_final = round((gf_rec_avg * 4 + 2.5 * base_gf) / 6.5, 2)
@@ -1003,7 +1003,7 @@ def main():
     ahora_utc = datetime.now(timezone.utc)
     limite_utc = ahora_utc + timedelta(hours=HORAS_ADELANTO)
     hoy = ahora_utc.strftime("%Y-%m-%d")
-    print(f"Iniciando QuantFutbol V5.1 (Odds + Football-Data + SportAPI + ESPN) desde {hoy} (+{HORAS_ADELANTO}h)")
+    print(f"Iniciando QuantFutbol V5 (Odds + Football-Data + SportAPI + ESPN) desde {hoy} (+{HORAS_ADELANTO}h)")
 
     prev_odds_map = cargar_cuotas_previas("partidos_hoy.json")
     cal_data = cargar_historial_calibracion(HISTORIAL_FILE)
@@ -1024,6 +1024,7 @@ def main():
 
     global_fd_hist, global_fd_ratings = {}, {}
     global_espn_tablas, global_espn_hist, global_espn_formas, global_espn_ciudades = {}, {}, {}, {}
+    # Inicializar pool combinado con datos de SportAPI
     for k, v in sa_historial.items():
         global_espn_hist[k] = list(v)
     global_espn_ciudades.update(sa_ciudades)
@@ -1033,6 +1034,7 @@ def main():
     for cfg in LIGAS_OBJETIVO:
         eventos = obtener_eventos_y_cuotas(cfg["odds_key"], ahora_utc, limite_utc)
 
+        # Si es Copa Argentina u otra copa configurada con SportAPI, fusionar partidos desde SportAPI y ESPN
         sa_query = cfg.get("sportapi_query")
         if sa_query:
             q_norm = normalizar(sa_query)
@@ -1061,16 +1063,6 @@ def main():
         espn_tablas = obtener_standings_espn(cfg["espn"]) if eventos else {}
         espn_recientes, espn_ciudades, espn_formas = obtener_recientes_y_ciudades_espn(cfg["espn"], ahora_utc)
 
-        # Ajuste dinámico real de avg_h / avg_a según Football-Data.org
-        if fd_hist and avg_liga_fd > 0:
-            media_config = (cfg["avg_h"] + cfg["avg_a"]) / 2.0
-            escala = avg_liga_fd / media_config
-            avg_h_real = round(cfg["avg_h"] * escala, 2)
-            avg_a_real = round(cfg["avg_a"] * escala, 2)
-        else:
-            avg_h_real = cfg["avg_h"]
-            avg_a_real = cfg["avg_a"]
-
         global_fd_hist.update(fd_hist)
         global_fd_ratings.update(fd_ratings)
         global_espn_tablas.update(espn_tablas)
@@ -1098,21 +1090,21 @@ def main():
             tag_a = "SportAPI + ESPN" if tiene_sa_a else "ESPN"
 
             if hist_h and len(hist_h) >= 4:
-                stats_h = calcular_desde_historial(hist_h, True, fecha_iso, avg_h_real, avg_a_real, fd_ratings or global_fd_ratings, avg_liga_fd)
+                stats_h = calcular_desde_historial(hist_h, True, fecha_iso, cfg["avg_h"], cfg["avg_a"], fd_ratings or global_fd_ratings, avg_liga_fd)
             else:
                 stats_h = construir_metricas_espn_y_sportapi(
                     home_name, True, global_espn_tablas, global_espn_hist,
                     espn_formas if buscar_equipo(home_name, espn_formas) else global_espn_formas,
-                    fecha_iso, avg_h_real, avg_a_real, fuente_tag=tag_h,
+                    fecha_iso, cfg["avg_h"], cfg["avg_a"], fuente_tag=tag_h,
                 )
 
             if hist_a and len(hist_a) >= 4:
-                stats_a = calcular_desde_historial(hist_a, False, fecha_iso, avg_h_real, avg_a_real, fd_ratings or global_fd_ratings, avg_liga_fd)
+                stats_a = calcular_desde_historial(hist_a, False, fecha_iso, cfg["avg_h"], cfg["avg_a"], fd_ratings or global_fd_ratings, avg_liga_fd)
             else:
                 stats_a = construir_metricas_espn_y_sportapi(
                     away_name, False, global_espn_tablas, global_espn_hist,
                     espn_formas if buscar_equipo(away_name, espn_formas) else global_espn_formas,
-                    fecha_iso, avg_h_real, avg_a_real, fuente_tag=tag_a,
+                    fecha_iso, cfg["avg_h"], cfg["avg_a"], fuente_tag=tag_a,
                 )
 
             cuotas, steam_moves = extraer_cuotas_evento(ev, prev_odds_map.get(ev_id, {}))
@@ -1142,8 +1134,8 @@ def main():
                     "awayGoalsAgainst": stats_a["ga"],
                     "awayXG": stats_a["xg"],
                     "awayXGA": stats_a["xga"],
-                    "leagueAvgHome": avg_h_real,
-                    "leagueAvgAway": avg_a_real,
+                    "leagueAvgHome": cfg["avg_h"],
+                    "leagueAvgAway": cfg["avg_a"],
                 },
                 "context": {
                     "homeElo": elo_h,
