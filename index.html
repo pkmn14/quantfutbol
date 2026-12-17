@@ -1,12 +1,3 @@
-Aquí tienes el `index.html` completo con todas las correcciones aplicadas:
-
-* **Sliders de bajas en el Auditor (`slInjH`, `slInjA`):** Se actualizan las etiquetas en vivo durante el arrastre (`input`) y se recalculan las tablas al soltar (`change`), evitando que se destruya el DOM y se pierda el foco.
-* **Indicador de `Ancla Auto 55/30` (`valPin`):** Ahora se actualiza a `AUTO` cuando el ancla dinámica está activa y vuelve a mostrar el porcentaje manual al mover el slider.
-* **Coherencia en mercados de goles:** Se asegura la monotonicidad (`over15 >= over25 >= over35` y sus contrarios `under15 <= under25 <= under35`) después de aplicar el ancla de Pinnacle/Mercado en `O/U 2.5`.
-* **Gráfica SVG del bankroll:** Se cambió `preserveAspectRatio="none"` por `xMidYMid meet` para que los círculos y textos no se deformen.
-* **KPI `Stake Total`:** Se calcula ahora en el Radar mostrando el total sugerido sin romper la vista, y el banner de error global no colisiona con el `sticky` del header.
-
-```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -3291,5 +3282,3 @@ Aquí tienes el `index.html` completo con todas las correcciones aplicadas:
 </body>
 </html>
 ```[cite: 10]
-
-```
