@@ -1708,6 +1708,36 @@
         return key;
       }
 
+      /* PARCHE A — Ancla del total de goles al mercado (apagar: enabled:false) */
+      var ANCLA_TOTAL = {
+        enabled: true,
+        wPinnacle: 0.50,   // peso si el O/U 2.5 viene de Pinnacle
+        wCasa: 0.35,       // peso si solo hay O/U de la casa
+        kMin: 0.75,        // tope inferior del factor de escala
+        kMax: 1.35         // tope superior del factor de escala
+      };
+
+      // P(total >= 3) con la matriz Dixon-Coles normalizada
+      function dcOver25(lh, la, rho) {
+        var eH = Math.exp(-lh), eA = Math.exp(-la);
+        var mass = 0, over = 0;
+        for (var i = 0; i < 10; i++) {
+          var pi = eH * Math.pow(lh, i) / FACT[i];
+          for (var j = 0; j < 10; j++) {
+            var pj = eA * Math.pow(la, j) / FACT[j];
+            var tau = 1;
+            if (i === 0 && j === 0) tau = Math.max(0.01, 1 - lh * la * rho);
+            else if (i === 0 && j === 1) tau = Math.max(0.01, 1 + lh * rho);
+            else if (i === 1 && j === 0) tau = Math.max(0.01, 1 + la * rho);
+            else if (i === 1 && j === 1) tau = Math.max(0.01, 1 - rho);
+            var c = pi * pj * tau;
+            mass += c;
+            if (i + j >= 3) over += c;
+          }
+        }
+        return over / mass;
+      }
+
       function analyzeMatch(m) {
         var st = m.stats || {};
         var ctx = m.context || {};
@@ -1754,6 +1784,36 @@
         var aRest = isFinite(Number(ctx.awayRestDays)) ? Number(ctx.awayRestDays) : 5;
         if (hRest <= 3) lamH *= 0.94;
         if (aRest <= 3) lamA *= 0.94;
+
+        // PARCHE A: escalar ambas lambdas para acercar el total de goles al del mercado
+        var lamHRaw = lamH, lamARaw = lamA, kTotal = 1;
+        if (ANCLA_TOTAL.enabled) {
+          try {
+            var aPo = Number(odds.pinnacle_over25), aPu = Number(odds.pinnacle_under25);
+            var aPeso = ANCLA_TOTAL.wPinnacle;
+            if (!isValidOdd(aPo) || !isValidOdd(aPu)) {
+              aPo = Number(odds.over25); aPu = Number(odds.under25);
+              aPeso = ANCLA_TOTAL.wCasa;
+            }
+            if (isValidOdd(aPo) && isValidOdd(aPu)) {
+              var aInv = (1 / aPo) + (1 / aPu);
+              var aMkt = (1 / aPo) / aInv;
+              var aPure = dcOver25(lamH, lamA, cfg.rho);
+              var aTarget = (1 - aPeso) * aPure + aPeso * aMkt;
+              var aLo = ANCLA_TOTAL.kMin, aHi = ANCLA_TOTAL.kMax;
+              if (dcOver25(lamH * aLo, lamA * aLo, cfg.rho) >= aTarget) kTotal = aLo;
+              else if (dcOver25(lamH * aHi, lamA * aHi, cfg.rho) <= aTarget) kTotal = aHi;
+              else {
+                for (var it = 0; it < 30; it++) {
+                  var aMid = (aLo + aHi) / 2;
+                  if (dcOver25(lamH * aMid, lamA * aMid, cfg.rho) < aTarget) aLo = aMid; else aHi = aMid;
+                }
+                kTotal = (aLo + aHi) / 2;
+              }
+              if (isFinite(kTotal)) { lamH *= kTotal; lamA *= kTotal; } else { kTotal = 1; }
+            }
+          } catch (e) { kTotal = 1; lamH = lamHRaw; lamA = lamARaw; }
+        }
 
         // Bajas / rotación (override en vivo o base del JSON)
         var injOv = state.injOverrides[m.id] || {};
@@ -1921,6 +1981,9 @@
           match: m,
           lamH: lamH,
           lamA: lamA,
+          lamHRaw: lamHRaw,
+          lamARaw: lamARaw,
+          kTotal: kTotal,
           injH: injH,
           injA: injA,
           wPin: wPin,
