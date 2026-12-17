@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-17T00:26:00.506781+00:00",
+  "updatedAt": "2026-12-17T01:09:41.872486+00:00",
   "summary": {
     "totalTracked": 206,
     "pending": 84,
@@ -349,7 +349,7 @@
       ],
       "closingOdds": {
         "home": 3.88,
-        "draw": 4.55,
+        "draw": 4.54,
         "away": 1.8,
         "over25": 1.47,
         "under25": 2.72
@@ -1033,7 +1033,7 @@
         }
       ],
       "closingOdds": {
-        "home": 1.95,
+        "home": 1.96,
         "draw": 4.01,
         "away": 3.69,
         "over25": 1.55,
@@ -1104,7 +1104,7 @@
       ],
       "closingOdds": {
         "home": 1.48,
-        "draw": 5.53,
+        "draw": 5.52,
         "away": 5.67,
         "over25": 1.24,
         "under25": 4.15
