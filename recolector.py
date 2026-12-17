@@ -386,8 +386,6 @@ def calcular_prediccion_modelo(match_obj):
         "pOver25": round(p_over25, 4),
         "pUnder25": round(p_under25, 4),
         "pinnacleWeight": w_pin,
-        "lamH": round(lam_h, 3),
-        "lamA": round(lam_a, 3),
         "picks": picks,
     }
 
@@ -1175,7 +1173,6 @@ def main():
                         "pHome": pred["pHome"], "pDraw": pred["pDraw"], "pAway": pred["pAway"],
                         "pOver25": pred["pOver25"], "pUnder25": pred["pUnder25"],
                         "pinnacleWeight": pred["pinnacleWeight"],
-                        "lamH": pred["lamH"], "lamA": pred["lamA"],
                     },
                     "picks": pred["picks"],
                     "closingOdds": {
