@@ -22,7 +22,21 @@ jobs:
           python-version: '3.11'
 
       - name: Instalar dependencias
-        run: pip install requests
+        run: pip install requests numpy
+
+      - name: Actualizar resultados históricos (football-data.co.uk)
+        continue-on-error: true
+        run: |
+          mkdir -p datos_historicos
+          M=$(date +%m); Y=$(date +%y)
+          if [ "$((10#$M))" -ge 7 ]; then S="${Y}$(printf '%02d' $((10#$Y + 1)))"; else S="$(printf '%02d' $((10#$Y - 1)))${Y}"; fi
+          echo "Temporada ${S}"
+          for D in E0 SP1 I1 D1; do
+            curl -sf --max-time 30 -o "datos_historicos/${D}_actual.csv" "https://www.football-data.co.uk/mmz4281/${S}/${D}.csv" || true
+            if ! head -c 8 "datos_historicos/${D}_actual.csv" 2>/dev/null | grep -q "Div,Date"; then
+              rm -f "datos_historicos/${D}_actual.csv"; echo "Sin actualizar ${D} (se usa lo que hay en el repo)"
+            fi
+          done
 
       - name: Ejecutar recolector de APIs
         env:
