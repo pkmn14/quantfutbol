@@ -1738,6 +1738,86 @@
         return over / mass;
       }
 
+      /* PARCHE B — Lambdas implícitas del mercado (apagar: enabled:false)
+         Ajusta (λlocal, λvisita) para que la matriz Dixon-Coles reproduzca el 1X2 y el O/U 2.5 sin vig.
+         Así los demás mercados (BTTS, over 1.5/3.5, marcador exacto, hándicaps) salen coherentes con el precio del mercado. */
+      var LAMBDAS_MERCADO = {
+        enabled: true,
+        wModelo: 0.0,    // 0 = solo mercado; 0.2 = mezcla geométrica con 20% de las lambdas del modelo
+        maxErr: 0.06     // si el ajuste no llega a este error máximo (en probabilidad), se usa el modelo
+      };
+      var mktLamCache = {};
+
+      // [P(local), P(empate), P(visita), P(over 2.5)] con la matriz Dixon-Coles normalizada
+      function dcProbs4(lh, la, rho) {
+        var eH = Math.exp(-lh), eA = Math.exp(-la);
+        var mass = 0, pH = 0, pD = 0, pA = 0, ov = 0;
+        for (var i = 0; i < 10; i++) {
+          var pi = eH * Math.pow(lh, i) / FACT[i];
+          for (var j = 0; j < 10; j++) {
+            var pj = eA * Math.pow(la, j) / FACT[j];
+            var tau = 1;
+            if (i === 0 && j === 0) tau = Math.max(0.01, 1 - lh * la * rho);
+            else if (i === 0 && j === 1) tau = Math.max(0.01, 1 + lh * rho);
+            else if (i === 1 && j === 0) tau = Math.max(0.01, 1 + la * rho);
+            else if (i === 1 && j === 1) tau = Math.max(0.01, 1 - rho);
+            var c = pi * pj * tau;
+            mass += c;
+            if (i > j) pH += c; else if (i === j) pD += c; else pA += c;
+            if (i + j >= 3) ov += c;
+          }
+        }
+        return [pH / mass, pD / mass, pA / mass, ov / mass];
+      }
+
+      // Mínimos cuadrados (Levenberg-Marquardt) en log-lambdas. t = [pH, pD, pA, pOver] con null donde no hay dato.
+      function ajustarLambdasMercado(t, lh0, la0, rho) {
+        var idx = [];
+        for (var k = 0; k < 4; k++) if (t[k] !== null && isFinite(t[k])) idx.push(k);
+        if (idx.length < 3) return null;
+        var LO = Math.log(0.15), HI = Math.log(4.5), PRIOR = 0.002;
+        var x0 = [Math.log(lh0), Math.log(la0)];
+        var x = [clamp(x0[0], LO, HI), clamp(x0[1], LO, HI)];
+        function resid(xv) {
+          var p = dcProbs4(Math.exp(xv[0]), Math.exp(xv[1]), rho), r = [];
+          for (var q = 0; q < idx.length; q++) r.push(p[idx[q]] - t[idx[q]]);
+          r.push(PRIOR * (xv[0] - x0[0]));
+          r.push(PRIOR * (xv[1] - x0[1]));
+          return r;
+        }
+        function cost(r) { var s2 = 0; for (var q = 0; q < r.length; q++) s2 += r[q] * r[q]; return s2; }
+        var r = resid(x), c = cost(r), lam = 1e-3;
+        for (var it = 0; it < 60; it++) {
+          var eps = 1e-4, J = [[], []];
+          for (var col = 0; col < 2; col++) {
+            var xp = x.slice(), xm = x.slice();
+            xp[col] += eps; xm[col] -= eps;
+            var rp = resid(xp), rm = resid(xm);
+            for (var row = 0; row < r.length; row++) J[col][row] = (rp[row] - rm[row]) / (2 * eps);
+          }
+          var a11 = 0, a12 = 0, a22 = 0, b1 = 0, b2 = 0;
+          for (var rw = 0; rw < r.length; rw++) {
+            a11 += J[0][rw] * J[0][rw]; a12 += J[0][rw] * J[1][rw]; a22 += J[1][rw] * J[1][rw];
+            b1 -= J[0][rw] * r[rw]; b2 -= J[1][rw] * r[rw];
+          }
+          var improved = false, gain = 0;
+          for (var tries = 0; tries < 8; tries++) {
+            var A11 = a11 + lam, A22 = a22 + lam, det = A11 * A22 - a12 * a12;
+            if (!(Math.abs(det) > 1e-18)) { lam *= 10; continue; }
+            var d1 = (b1 * A22 - a12 * b2) / det, d2 = (A11 * b2 - a12 * b1) / det;
+            var xn = [clamp(x[0] + d1, LO, HI), clamp(x[1] + d2, LO, HI)];
+            var rn = resid(xn), cn = cost(rn);
+            if (cn < c) { gain = c - cn; x = xn; r = rn; c = cn; lam = Math.max(lam / 3, 1e-9); improved = true; break; }
+            lam *= 10;
+          }
+          if (!improved || gain < 1e-14) break;
+        }
+        var err = 0;
+        for (var e = 0; e < idx.length; e++) err = Math.max(err, Math.abs(r[e]));
+        if (!isFinite(err) || !isFinite(x[0]) || !isFinite(x[1])) return null;
+        return { lh: Math.exp(x[0]), la: Math.exp(x[1]), err: err };
+      }
+
       function analyzeMatch(m) {
         var st = m.stats || {};
         var ctx = m.context || {};
@@ -1815,15 +1895,51 @@
           } catch (e) { kTotal = 1; lamH = lamHRaw; lamA = lamARaw; }
         }
 
+        // PARCHE B: lambdas implícitas del mercado (1X2 + O/U 2.5 sin vig). Si falla, queda el modelo.
+        var lamSource = "modelo", mktFitErr = null;
+        if (LAMBDAS_MERCADO.enabled) {
+          try {
+            var bT = [null, null, null, null];
+            var b1 = Number(odds.pinnacle_home), b2 = Number(odds.pinnacle_draw), b3 = Number(odds.pinnacle_away);
+            if (!(isValidOdd(b1) && isValidOdd(b2) && isValidOdd(b3))) {
+              b1 = Number(odds.home); b2 = Number(odds.draw); b3 = Number(odds.away);
+            }
+            if (isValidOdd(b1) && isValidOdd(b2) && isValidOdd(b3)) {
+              var bInv = 1 / b1 + 1 / b2 + 1 / b3;
+              bT[0] = (1 / b1) / bInv; bT[1] = (1 / b2) / bInv; bT[2] = (1 / b3) / bInv;
+            }
+            var bo = Number(odds.pinnacle_over25), bu = Number(odds.pinnacle_under25);
+            if (!(isValidOdd(bo) && isValidOdd(bu))) { bo = Number(odds.over25); bu = Number(odds.under25); }
+            if (isValidOdd(bo) && isValidOdd(bu)) bT[3] = (1 / bo) / ((1 / bo) + (1 / bu));
+            if (bT[0] !== null) {
+              var bKey = m.id + "|" + bT.map(function (v) { return v === null ? "-" : v.toFixed(4); }).join(",") +
+                "|" + cfg.rho + "|" + lamH.toFixed(3) + "," + lamA.toFixed(3);
+              var bFit = mktLamCache[bKey];
+              if (bFit === undefined) {
+                bFit = ajustarLambdasMercado(bT, lamH, lamA, cfg.rho);
+                mktLamCache[bKey] = bFit;
+              }
+              if (bFit && bFit.err <= LAMBDAS_MERCADO.maxErr) {
+                var wM = clamp(Number(LAMBDAS_MERCADO.wModelo) || 0, 0, 1);
+                lamH = Math.exp((1 - wM) * Math.log(bFit.lh) + wM * Math.log(lamH));
+                lamA = Math.exp((1 - wM) * Math.log(bFit.la) + wM * Math.log(lamA));
+                lamSource = bT[3] !== null ? "mercado" : "mercado-1x2";
+                mktFitErr = bFit.err;
+              }
+            }
+          } catch (e) { lamSource = "modelo"; }
+        }
+        var usaMercado = lamSource.indexOf("mercado") === 0;
+
         // Bajas / rotación (override en vivo o base del JSON)
         var injOv = state.injOverrides[m.id] || {};
-        var injH = isFinite(Number(injOv.h)) ? Number(injOv.h) : (Number(ctx.homeInjuryImpact) || 0);
-        var injA = isFinite(Number(injOv.a)) ? Number(injOv.a) : (Number(ctx.awayInjuryImpact) || 0);
+        var injH = isFinite(Number(injOv.h)) ? Number(injOv.h) : (usaMercado ? 0 : (Number(ctx.homeInjuryImpact) || 0));
+        var injA = isFinite(Number(injOv.a)) ? Number(injOv.a) : (usaMercado ? 0 : (Number(ctx.awayInjuryImpact) || 0));
         lamH *= (1 - clamp(injH, 0, 25) / 100);
         lamA *= (1 - clamp(injA, 0, 25) / 100);
 
         // Clima y clamp final
-        var wf = Number(ctx.weatherFactor) || 1.0;
+        var wf = usaMercado ? 1.0 : (Number(ctx.weatherFactor) || 1.0);
         lamH = clamp(lamH * wf, 0.20, 4.50);
         lamA = clamp(lamA * wf, 0.20, 4.50);
 
@@ -1984,6 +2100,8 @@
           lamHRaw: lamHRaw,
           lamARaw: lamARaw,
           kTotal: kTotal,
+          lamSource: lamSource,
+          mktFitErr: mktFitErr,
           injH: injH,
           injA: injA,
           wPin: wPin,
@@ -2733,7 +2851,8 @@
           '<span class="badge b-cyan">' + esc(match.league) + "</span>" +
           '<span class="mono c-muted" style="font-size:11.5px;">' + esc(fmtDateLocal(match.date)) + "</span>" +
           '<span class="badge ' + (a.isEspn ? "b-amber" : "b-green") + '">' + esc(ctx.dataSource || "Datos") + "</span>" +
-          '<span class="badge b-gray">Ancla ' + Math.round(a.wPin * 100) + "%</span>";
+          '<span class="badge b-gray">Ancla ' + Math.round(a.wPin * 100) + "%</span>" +
+          (a.lamSource.indexOf("mercado") === 0 ? '<span class="badge b-cyan">λ mercado</span>' : '<span class="badge b-gray">λ modelo</span>');
 
         var steamHtml = a.steamList.length > 0
           ? '<div class="steam-banner">🔥 Caída brusca de cuota (Steam Move): ' + a.steamList.map(function (s) {
