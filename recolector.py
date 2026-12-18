@@ -458,33 +458,40 @@ def buscar_marcador_final(record, pools):
     return None
 
 
-def resumir_dc_vs_mercado(settled):
-    """Compara 1X2 del Dixon-Coles, del modelo anterior y del mercado (cierre sin vig) en los registros
-    liquidados que tienen dcPred. Sugiere un peso para mezclar DC con el mercado cuando hay 200+ partidos (con menos es ruido)."""
+def _resumir_dc(settled, campo):
+    """Compara 1X2 y Over/Under 2.5 del Dixon-Coles, del modelo anterior y del mercado (cuotas de `campo`, sin vig).
+    Sugiere un peso para mezclar DC con el mercado cuando hay 200+ partidos (con menos es ruido)."""
     idx = {"home": 0, "draw": 1, "away": 2}
     filas = []
     for r in settled:
         try:
-            dcp, cl = r.get("dcPred"), r.get("closingOdds") or {}
+            dcp, cl = r.get("dcPred"), r.get(campo) or {}
             if not dcp or not dcp.get("equiposOK") or r.get("actualResult") not in idx:
                 continue
             inv = [1.0 / float(cl["home"]), 1.0 / float(cl["draw"]), 1.0 / float(cl["away"])]
             s = sum(inv)
             gh, ga = [int(x) for x in str(r["finalScore"]).split("-")]
+            try:
+                io, iu = 1.0 / float(cl["over25"]), 1.0 / float(cl["under25"])
+                pm_ou = io / (io + iu)
+            except Exception:
+                pm_ou = None
             filas.append((idx[r["actualResult"]],
                           [dcp["pHome"], dcp["pDraw"], dcp["pAway"]],
                           [r["pred"]["pHome"], r["pred"]["pDraw"], r["pred"]["pAway"]],
                           [x / s for x in inv],
-                          float(dcp["lamH"]) + float(dcp["lamA"]), gh + ga))
+                          float(dcp["lamH"]) + float(dcp["lamA"]), gh + ga,
+                          1.0 if gh + ga >= 3 else 0.0, float(dcp["pOver25"]), float(r["pred"]["pOver25"]), pm_ou))
         except Exception:
             continue
     n = len(filas)
     if n == 0:
         return {"n": 0}
 
-    def brier(p, o): return sum((p[i] - (1.0 if i == o else 0.0)) ** 2 for i in range(3))
-    def logloss(p, o): return -math.log(max(1e-9, p[o]))
-    def prom(f): return sum(f(x) for x in filas) / n
+    def brier(p_, o): return sum((p_[i_] - (1.0 if i_ == o else 0.0)) ** 2 for i_ in range(3))
+    def logloss(p_, o): return -math.log(max(1e-9, p_[o]))
+    def ll2(p_, y): p_ = min(1 - 1e-9, max(1e-9, p_)); return -(y * math.log(p_) + (1 - y) * math.log(1 - p_))
+    def prom(f, lista=filas): return sum(f(x) for x in lista) / len(lista)
 
     out = {
         "n": n,
@@ -502,16 +509,27 @@ def resumir_dc_vs_mercado(settled):
     if n >= 2:
         difs = [brier(x[1], x[0]) - brier(x[3], x[0]) for x in filas]
         media = sum(difs) / n
-        var = sum((d - media) ** 2 for d in difs) / (n - 1)
+        var = sum((d_ - media) ** 2 for d_ in difs) / (n - 1)
         # negativo = el DC lo hace mejor que el mercado; solo es concluyente si |media| supera ~2 errores estandar
         out["difBrierDcMenosMercado"] = {"media": round(media, 4), "errorEstandar": round(math.sqrt(var / n), 4)}
+    filas_ou = [x for x in filas if x[9] is not None]
+    if filas_ou:
+        out["overUnder25"] = {
+            "n": len(filas_ou),
+            "logLoss": {"dixonColes": round(prom(lambda x: ll2(x[7], x[6]), filas_ou), 4),
+                        "modeloAnterior": round(prom(lambda x: ll2(x[8], x[6]), filas_ou), 4),
+                        "mercado": round(prom(lambda x: ll2(x[9], x[6]), filas_ou), 4)},
+            "frecuenciaOverReal": round(prom(lambda x: x[6], filas_ou), 3),
+            "pOverDC": round(prom(lambda x: x[7], filas_ou), 3),
+            "pOverMercado": round(prom(lambda x: x[9], filas_ou), 3),
+        }
     if n >= 200:
         mejor_w, mejor_ll = 0.0, None
         for k in range(0, 11):
             w = k / 10.0
             ll = 0.0
-            for o, pdc, _, pm, _, _ in filas:
-                z = [math.exp(w * math.log(max(1e-9, pdc[i])) + (1 - w) * math.log(max(1e-9, pm[i]))) for i in range(3)]
+            for o, pdc, _, pm, _, _, _, _, _, _ in filas:
+                z = [math.exp(w * math.log(max(1e-9, pdc[i_])) + (1 - w) * math.log(max(1e-9, pm[i_]))) for i_ in range(3)]
                 ll += -math.log(max(1e-9, z[o] / sum(z)))
             ll /= n
             if mejor_ll is None or ll < mejor_ll - 1e-12:
@@ -520,18 +538,67 @@ def resumir_dc_vs_mercado(settled):
     return out
 
 
+def resumir_dc_vs_mercado(settled):
+    """cierreReal: contra las cuotas de cierre reales de football-data.co.uk (la comparacion fiable).
+    capturaDiaria: contra la ultima captura del recolector (puede tener hasta 24 h de atraso)."""
+    return {
+        "cierreReal": _resumir_dc([r for r in settled if r.get("closingCsv")], "closingCsv"),
+        "capturaDiaria": _resumir_dc(settled, "closingOdds"),
+    }
+
+
+def completar_cierres_reales(records, fd_por_liga):
+    """Para partidos liquidados, guarda las cuotas de cierre reales de los CSV (closingCsv) y el CLV real de cada pick.
+    Si no encuentra la fila, no toca nada y lo reintenta en la siguiente corrida."""
+    if dc_modelo is None:
+        return 0
+    n = 0
+    for r in records:
+        try:
+            if r.get("status") != "settled" or r.get("closingCsv") or not r.get("finalScore"):
+                continue
+            fd = fd_por_liga.get(r.get("league"))
+            if not fd:
+                continue
+            gh, ga = [int(x) for x in str(r["finalScore"]).split("-")]
+            c = dc_modelo.cierre_real(fd, r["homeTeam"], r["awayTeam"], r["date"], (gh, ga))
+            if not c:
+                continue
+            r["closingCsv"] = c
+            pin_abierta = (r.get("openOdds") or {}).get("pinnacle") or {}
+            for pk in r.get("picks", []):
+                mk = pk.get("market")
+                c_odd = c.get(mk, 0) or 0
+                # mejor precio entre casas vs cierre real: incluye el efecto de elegir la casa mas generosa
+                pk["clvPctReal"] = round(((pk["oddsTaken"] / c_odd) - 1.0) * 100.0, 2) if c_odd > 1.01 else None
+                # Pinnacle al momento del pick vs Pinnacle al cierre: mide solo si la seleccion mejora la linea
+                cierre_es_pin = (c.get("fuente1x2") == "pinnacle") if mk in ("home", "draw", "away") else (c.get("fuenteOU") == "pinnacle")
+                o_pin = pin_abierta.get(mk, 0) or 0
+                pk["clvPinPct"] = round(((o_pin / c_odd) - 1.0) * 100.0, 2) if (cierre_es_pin and o_pin > 1.01 and c_odd > 1.01) else None
+            n += 1
+        except Exception:
+            continue
+    return n
+
+
 def calcular_resumen_calibracion(records):
     settled = [r for r in records if r.get("status") == "settled"]
 
     def resumir_grupo(lista):
         if not lista:
-            return {"settled": 0, "brier1x2": None, "brierOU25": None, "simBets": 0, "simWins": 0, "simProfitU": 0.0, "simRoiPct": 0.0, "avgClvPct": None}
+            return {"settled": 0, "brier1x2": None, "brierOU25": None, "simBets": 0, "simWins": 0, "simProfitU": 0.0, "simRoiPct": 0.0, "avgClvPct": None, "avgClvRealPct": None, "nClvReal": 0, "avgClvPinPct": None, "nClvPin": 0}
         b1 = sum(r["brier1x2"] for r in lista) / len(lista)
         b2 = sum(r["brierOU25"] for r in lista) / len(lista)
         sim_bets, sim_wins, sim_profit = 0, 0, 0.0
         clvs = []
+        clvs_real = []
+        clvs_pin = []
         for r in lista:
             for pk in r.get("picks", []):
+                if pk.get("clvPctReal") is not None:
+                    clvs_real.append(pk["clvPctReal"])
+                if pk.get("clvPinPct") is not None:
+                    clvs_pin.append(pk["clvPinPct"])
                 if "profitU" in pk:
                     sim_bets += 1
                     if pk["won"]: sim_wins += 1
@@ -540,6 +607,8 @@ def calcular_resumen_calibracion(records):
                     clvs.append(pk["clvPct"])
         roi = (sim_profit / sim_bets * 100.0) if sim_bets > 0 else 0.0
         avg_clv = round(sum(clvs) / len(clvs), 2) if clvs else None
+        avg_clv_real = round(sum(clvs_real) / len(clvs_real), 2) if clvs_real else None
+        avg_clv_pin = round(sum(clvs_pin) / len(clvs_pin), 2) if clvs_pin else None
         return {
             "settled": len(lista),
             "brier1x2": round(b1, 4),
@@ -549,6 +618,10 @@ def calcular_resumen_calibracion(records):
             "simProfitU": round(sim_profit, 2),
             "simRoiPct": round(roi, 2),
             "avgClvPct": avg_clv,
+            "avgClvRealPct": avg_clv_real,
+            "nClvReal": len(clvs_real),
+            "avgClvPinPct": avg_clv_pin,
+            "nClvPin": len(clvs_pin),
         }
 
     por_liga = {}
@@ -578,7 +651,14 @@ def obtener_eventos_y_cuotas(odds_key, ahora_utc, limite_utc):
         "oddsFormat": "decimal",
     }
     try:
-        r = requests.get(url, params=params, timeout=15)
+        # PARCHE 5: pedir solo la ventana de fechas util para no gastar creditos en partidos lejanos.
+        # Si la API rechaza el parametro, se repite la peticion como antes.
+        ventana = dict(params)
+        ventana["commenceTimeFrom"] = ahora_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+        ventana["commenceTimeTo"] = limite_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+        r = requests.get(url, params=ventana, timeout=15)
+        if r.status_code != 200:
+            r = requests.get(url, params=params, timeout=15)
         if r.status_code != 200:
             print(f"  [Aviso Odds API] {odds_key} -> Status {r.status_code}")
             return []
@@ -1291,6 +1371,12 @@ def main():
                     "picks": pred["picks"],
                     "dcPred": ({k: dc_pred[k] for k in ("pHome", "pDraw", "pAway", "pOver25", "lamH", "lamA", "k", "equiposOK")}
                                if dc_pred else None),
+                    "openOdds": {
+                        "pinnacle": {"home": cuotas["pinnacle_home"], "draw": cuotas["pinnacle_draw"], "away": cuotas["pinnacle_away"],
+                                     "over25": cuotas["pinnacle_over25"], "under25": cuotas["pinnacle_under25"]},
+                        "mejorPrecio": {"home": cuotas["home"], "draw": cuotas["draw"], "away": cuotas["away"],
+                                        "over25": cuotas["over25"], "under25": cuotas["under25"]},
+                    },
                     "closingOdds": {
                         "home": cuotas["pinnacle_home"] or cuotas["home"],
                         "draw": cuotas["pinnacle_draw"] or cuotas["draw"],
@@ -1354,6 +1440,11 @@ def main():
 
         liquidados_hoy += 1
 
+    if dc_modelo is not None:
+        n_cierres = completar_cierres_reales(list(records_by_id.values()), {c["nombre"]: c.get("fd_code") for c in LIGAS_OBJETIVO})
+        con_cierre = sum(1 for r_ in records_by_id.values() if r_.get("closingCsv"))
+        print(f"[Cierre real] {n_cierres} registros nuevos con cuotas de cierre de football-data.co.uk ({con_cierre} en total).")
+
     partidos_salida.sort(key=lambda x: x["date"])
     partidos_salida = partidos_salida[:MAX_PARTIDOS_DIA]
     with open("partidos_hoy.json", "w", encoding="utf-8") as fp:
@@ -1366,7 +1457,8 @@ def main():
 
     print(f"\nListo. partidos_hoy.json: {len(partidos_salida)} partidos | Calibración: {len(lista_records)} registrados, {liquidados_hoy} liquidados hoy.")
     if dc_modelo is not None:
-        print(f"[DC] Dixon-Coles aplicado a {dc_total} de {len(partidos_salida)} partidos.")
+        n_dc_json = sum(1 for p_ in partidos_salida if p_.get("dc"))
+        print(f"[DC] Dixon-Coles en {n_dc_json} de {len(partidos_salida)} partidos del JSON ({dc_total} calculados en total).")
 
 
 if __name__ == "__main__":

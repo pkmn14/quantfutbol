@@ -134,11 +134,38 @@ def _parse_fecha(txt):
 
 
 _PARTIDOS = None
+_CIERRES = {}      # (div, fecha_ord, local, visita) -> cuotas de cierre del CSV
+_MARCADORES = {}   # (div, fecha_ord, local, visita) -> (goles_local, goles_visita)
+_EQUIPOS = {}      # div -> lista de equipos
+
+
+def _cuotas_cierre(r):
+    """Cuotas de cierre de una fila del CSV: Pinnacle si esta, si no el promedio de casas."""
+    def serie(*cols):
+        try:
+            v = [float(r.get(c) or 0) for c in cols]
+        except (TypeError, ValueError):
+            return None
+        return v if all(x > 1.01 for x in v) else None
+    out = {}
+    for fuente, cols in (("pinnacle", ("PSCH", "PSCD", "PSCA")), ("pinnacle", ("PPCH", "PPCD", "PPCA")),
+                         ("promedio", ("AvgCH", "AvgCD", "AvgCA"))):
+        v = serie(*cols)
+        if v:
+            out.update({"home": v[0], "draw": v[1], "away": v[2], "fuente1x2": fuente})
+            break
+    for fuente, cols in (("pinnacle", ("PC>2.5", "PC<2.5")), ("promedio", ("AvgC>2.5", "AvgC<2.5"))):
+        v = serie(*cols)
+        if v:
+            out.update({"over25": v[0], "under25": v[1], "fuenteOU": fuente})
+            break
+    return out
 
 
 def cargar_partidos(carpeta=None):
     """dict Div -> lista de (ordinal_fecha, local, visita, goles_local, goles_visita), sin duplicados."""
     global _PARTIDOS
+    _CIERRES.clear(); _MARCADORES.clear(); _EQUIPOS.clear()
     carpeta = carpeta or CARPETA
     archivos = sorted(glob.glob(os.path.join(carpeta, "*.csv")),
                       key=lambda p: ("_actual" in os.path.basename(p), os.path.basename(p)))
@@ -159,6 +186,10 @@ def cargar_partidos(carpeta=None):
                     if f is None or not h or not a:
                         continue
                     por_clave[(div, f, h, a)] = (div, f, h, a, gh, ga)   # los *_actual.csv pisan a los demas
+                    _MARCADORES[(div, f, h, a)] = (gh, ga)
+                    cuotas = _cuotas_cierre(r)
+                    if cuotas or (div, f, h, a) not in _CIERRES:
+                        _CIERRES[(div, f, h, a)] = cuotas
         except Exception as e:
             print(f"  [DC] No se pudo leer {os.path.basename(ruta)}: {e}")
     out = {}
@@ -242,6 +273,42 @@ def probabilidades(lh, la, rho=RHO):
 
 
 _FITS = {}
+
+
+def cierre_real(fd_code, local, visita, fecha, marcador=None):
+    """Cuotas de cierre reales (football-data.co.uk) de un partido ya jugado, o None.
+    Compara el marcador si se entrega, para no tomar una fila equivocada."""
+    try:
+        div = DIV_POR_FD.get(fd_code)
+        if not div:
+            return None
+        if _PARTIDOS is None:
+            cargar_partidos()
+        partidos = (_PARTIDOS or {}).get(div)
+        if not partidos:
+            return None
+        if div not in _EQUIPOS:
+            _EQUIPOS[div] = sorted({p[1] for p in partidos} | {p[2] for p in partidos})
+        h, a = resolver_equipo(local, _EQUIPOS[div]), resolver_equipo(visita, _EQUIPOS[div])
+        if not h or not a:
+            return None
+        if isinstance(fecha, str):
+            fecha = datetime.fromisoformat(fecha.replace("Z", "+00:00"))
+        base = (fecha.date() if isinstance(fecha, datetime) else fecha).toordinal()
+        for delta in (0, -1, 1):          # la fecha del CSV puede diferir un dia de la UTC
+            clave = (div, base + delta, h, a)
+            if clave not in _MARCADORES:
+                continue
+            if marcador is not None and tuple(marcador) != _MARCADORES[clave]:
+                continue
+            cuotas = _CIERRES.get(clave) or {}
+            if not cuotas:
+                return None
+            return dict(cuotas, fecha=date.fromordinal(base + delta).isoformat())
+        return None
+    except Exception as e:
+        print(f"  [DC] Aviso al buscar cierre de {local} vs {visita}: {e}")
+        return None
 
 
 def _modelo_liga(div, hoy_ord):
