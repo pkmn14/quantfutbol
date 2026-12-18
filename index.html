@@ -1748,6 +1748,18 @@
       };
       var mktLamCache = {};
 
+      /* PARCHE D — Calibración 1X2: quitar el margen de forma proporcional sobreestima los resultados poco probables
+         (backtest 2023-27, 4.700 partidos: probabilidades de 8-12% ocurren ~6-9%, no 10%).
+         Se aplica p^gamma y se renormaliza (gamma ajustado en 2023-25, validado en 2025-27). Apagar: enabled:false */
+      var CALIB_1X2 = { enabled: true, gamma: 1.10 };
+      function calibrar1x2(h, d, a) {
+        if (!CALIB_1X2.enabled) return [h, d, a];
+        var g = CALIB_1X2.gamma;
+        var x = [Math.pow(h, g), Math.pow(d, g), Math.pow(a, g)];
+        var t = x[0] + x[1] + x[2];
+        return [x[0] / t, x[1] / t, x[2] / t];
+      }
+
       /* PARCHE C — Si el recolector trae el Dixon-Coles (m.dc), sus lambdas reemplazan a la formula anterior
          como "modelo". Apagar: USAR_DC_JSON = false. */
       var USAR_DC_JSON = true;
@@ -1918,6 +1930,8 @@
             if (isValidOdd(b1) && isValidOdd(b2) && isValidOdd(b3)) {
               var bInv = 1 / b1 + 1 / b2 + 1 / b3;
               bT[0] = (1 / b1) / bInv; bT[1] = (1 / b2) / bInv; bT[2] = (1 / b3) / bInv;
+              var bCal = calibrar1x2(bT[0], bT[1], bT[2]);
+              bT[0] = bCal[0]; bT[1] = bCal[1]; bT[2] = bCal[2];
             }
             var bo = Number(odds.pinnacle_over25), bu = Number(odds.pinnacle_under25);
             if (!(isValidOdd(bo) && isValidOdd(bu))) { bo = Number(odds.over25); bu = Number(odds.under25); }
@@ -2033,7 +2047,8 @@
         var ph = Number(odds.pinnacle_home), pd = Number(odds.pinnacle_draw), pa = Number(odds.pinnacle_away);
         if (isValidOdd(ph) && isValidOdd(pd) && isValidOdd(pa)) {
           var inv1 = (1 / ph) + (1 / pd) + (1 / pa);
-          pin1x2 = { home: (1 / ph) / inv1, draw: (1 / pd) / inv1, away: (1 / pa) / inv1, vig: (inv1 - 1) * 100 };
+          var pinCal = calibrar1x2((1 / ph) / inv1, (1 / pd) / inv1, (1 / pa) / inv1);
+          pin1x2 = { home: pinCal[0], draw: pinCal[1], away: pinCal[2], vig: (inv1 - 1) * 100 };
           finalProb.home = (1 - wPin) * pure.home + wPin * pin1x2.home;
           finalProb.draw = (1 - wPin) * pure.draw + wPin * pin1x2.draw;
           finalProb.away = (1 - wPin) * pure.away + wPin * pin1x2.away;
@@ -2975,7 +2990,7 @@
                 "<tbody>" + pinRows + "</tbody>" +
               "</table>" +
               '<div class="mono c-dim" style="font-size:10.5px;margin-top:8px;">' +
-                (a.pin1x2 ? "1X2: Pinnacle (Vig " + fmtNum(a.pin1x2.vig, 1) + "%)" : "1X2: Sin Pinnacle") + " • " +
+                (a.pin1x2 ? "1X2: Pinnacle (Vig " + fmtNum(a.pin1x2.vig, 1) + "%" + (CALIB_1X2.enabled ? ", calibrado" : "") + ")" : "1X2: Sin Pinnacle") + " • " +
                 (a.pinOU ? "O/U 2.5: " + a.pinOU.label : "O/U 2.5: Sin ancla") +
               "</div>" +
             "</div>" +
