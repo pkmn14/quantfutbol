@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-22T17:25:03.284959+00:00",
+  "updatedAt": "2026-12-23T17:02:33.097643+00:00",
   "summary": {
-    "totalTracked": 213,
-    "pending": 59,
+    "totalTracked": 217,
+    "pending": 63,
     "global": {
       "settled": 154,
       "brier1x2": 0.6297,
@@ -143,6 +143,257 @@
   },
   "records": [
     {
+      "id": "5b74cd66d034e40568553b0e702b69f1",
+      "league": "Premier League",
+      "date": "2026-12-27T16:30:00Z",
+      "homeTeam": "Manchester United",
+      "awayTeam": "Nottingham Forest",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.3297,
+        "pDraw": 0.2469,
+        "pAway": 0.4235,
+        "pOver25": 0.6191,
+        "pUnder25": 0.3809,
+        "pinnacleWeight": 0.3,
+        "lamH": 1.372,
+        "lamA": 1.861
+      },
+      "picks": [
+        {
+          "market": "over25",
+          "prob": 0.6191,
+          "oddsTaken": 1.74,
+          "evPct": 7.72
+        }
+      ],
+      "dcPred": {
+        "pHome": 0.4176,
+        "pDraw": 0.2761,
+        "pAway": 0.3063,
+        "pOver25": 0.5232,
+        "lamH": 1.507,
+        "lamA": 1.262,
+        "k": 0.988,
+        "equiposOK": true
+      },
+      "openOdds": {
+        "pinnacle": {
+          "home": 2.11,
+          "draw": 3.9,
+          "away": 3.33,
+          "over25": 0,
+          "under25": 0
+        },
+        "mejorPrecio": {
+          "home": 2.2,
+          "draw": 3.9,
+          "away": 3.5,
+          "over25": 1.74,
+          "under25": 2.36
+        }
+      },
+      "closingOdds": {
+        "home": 2.11,
+        "draw": 3.9,
+        "away": 3.33,
+        "over25": 1.74,
+        "under25": 2.36
+      }
+    },
+    {
+      "id": "35e5fdddd98872b3c4efe4a58ce46563",
+      "league": "Premier League",
+      "date": "2026-12-27T14:00:00Z",
+      "homeTeam": "Coventry City",
+      "awayTeam": "Chelsea",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.2072,
+        "pDraw": 0.2115,
+        "pAway": 0.5813,
+        "pOver25": 0.7008,
+        "pUnder25": 0.2992,
+        "pinnacleWeight": 0.3,
+        "lamH": 1.37,
+        "lamA": 2.323
+      },
+      "picks": [
+        {
+          "market": "home",
+          "prob": 0.2072,
+          "oddsTaken": 5.1,
+          "evPct": 5.69
+        },
+        {
+          "market": "over25",
+          "prob": 0.7008,
+          "oddsTaken": 1.52,
+          "evPct": 6.52
+        }
+      ],
+      "dcPred": {
+        "pHome": 0.2011,
+        "pDraw": 0.2121,
+        "pAway": 0.5868,
+        "pOver25": 0.6958,
+        "lamH": 1.304,
+        "lamA": 2.288,
+        "k": 0.988,
+        "equiposOK": true
+      },
+      "openOdds": {
+        "pinnacle": {
+          "home": 4.8,
+          "draw": 4.51,
+          "away": 1.65,
+          "over25": 0,
+          "under25": 0
+        },
+        "mejorPrecio": {
+          "home": 5.1,
+          "draw": 4.6,
+          "away": 1.72,
+          "over25": 1.52,
+          "under25": 2.58
+        }
+      },
+      "closingOdds": {
+        "home": 4.8,
+        "draw": 4.51,
+        "away": 1.65,
+        "over25": 1.52,
+        "under25": 2.58
+      }
+    },
+    {
+      "id": "ea74062cacb8d0c5b9267b578f2c63db",
+      "league": "Premier League",
+      "date": "2026-12-26T20:00:00Z",
+      "homeTeam": "Newcastle United",
+      "awayTeam": "Manchester City",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.2751,
+        "pDraw": 0.2518,
+        "pAway": 0.4731,
+        "pOver25": 0.5841,
+        "pUnder25": 0.4159,
+        "pinnacleWeight": 0.3,
+        "lamH": 1.302,
+        "lamA": 1.693
+      },
+      "picks": [
+        {
+          "market": "home",
+          "prob": 0.2751,
+          "oddsTaken": 4.1,
+          "evPct": 12.81
+        },
+        {
+          "market": "draw",
+          "prob": 0.2518,
+          "oddsTaken": 4.2,
+          "evPct": 5.75
+        },
+        {
+          "market": "under25",
+          "prob": 0.4159,
+          "oddsTaken": 2.6,
+          "evPct": 8.13
+        }
+      ],
+      "dcPred": {
+        "pHome": 0.2774,
+        "pDraw": 0.2539,
+        "pAway": 0.4687,
+        "pOver25": 0.5974,
+        "lamH": 1.325,
+        "lamA": 1.769,
+        "k": 0.988,
+        "equiposOK": true
+      },
+      "openOdds": {
+        "pinnacle": {
+          "home": 3.81,
+          "draw": 4.17,
+          "away": 1.88,
+          "over25": 0,
+          "under25": 0
+        },
+        "mejorPrecio": {
+          "home": 4.1,
+          "draw": 4.2,
+          "away": 1.93,
+          "over25": 1.51,
+          "under25": 2.6
+        }
+      },
+      "closingOdds": {
+        "home": 3.81,
+        "draw": 4.17,
+        "away": 1.88,
+        "over25": 1.51,
+        "under25": 2.6
+      }
+    },
+    {
+      "id": "680ffa7384c1137e4ff2049506e55af2",
+      "league": "Premier League",
+      "date": "2026-12-26T17:30:00Z",
+      "homeTeam": "Hull City",
+      "awayTeam": "Liverpool",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.3114,
+        "pDraw": 0.2777,
+        "pAway": 0.411,
+        "pOver25": 0.4431,
+        "pUnder25": 0.5569,
+        "pinnacleWeight": 0.3,
+        "lamH": 1.23,
+        "lamA": 1.112
+      },
+      "picks": [],
+      "dcPred": {
+        "pHome": 0.3652,
+        "pDraw": 0.2974,
+        "pAway": 0.3374,
+        "pOver25": 0.4494,
+        "lamH": 1.266,
+        "lamA": 1.208,
+        "k": 0.988,
+        "equiposOK": true
+      },
+      "openOdds": {
+        "pinnacle": {
+          "home": 6.0,
+          "draw": 4.59,
+          "away": 1.54,
+          "over25": 0,
+          "under25": 0
+        },
+        "mejorPrecio": {
+          "home": 6.5,
+          "draw": 4.8,
+          "away": 1.58,
+          "over25": 1.65,
+          "under25": 2.5
+        }
+      },
+      "closingOdds": {
+        "home": 6.0,
+        "draw": 4.59,
+        "away": 1.54,
+        "over25": 1.65,
+        "under25": 2.5
+      }
+    },
+    {
       "id": "0b8ecdf8f5e3a8d2aed9fb8c890c0f25",
       "league": "Premier League",
       "date": "2026-12-26T15:00:00Z",
@@ -207,11 +458,11 @@
         }
       },
       "closingOdds": {
-        "home": 2.24,
-        "draw": 3.65,
-        "away": 3.22,
+        "home": 2.27,
+        "draw": 3.6,
+        "away": 3.2,
         "over25": 1.83,
-        "under25": 2.16
+        "under25": 2.2
       }
     },
     {
@@ -267,11 +518,11 @@
         }
       },
       "closingOdds": {
-        "home": 4.7,
-        "draw": 4.3,
+        "home": 4.69,
+        "draw": 4.31,
         "away": 1.7,
         "over25": 1.68,
-        "under25": 2.42
+        "under25": 2.46
       }
     },
     {
@@ -333,11 +584,11 @@
         }
       },
       "closingOdds": {
-        "home": 4.14,
-        "draw": 3.77,
+        "home": 4.19,
+        "draw": 3.75,
         "away": 1.9,
-        "over25": 1.84,
-        "under25": 2.14
+        "over25": 1.89,
+        "under25": 2.11
       }
     },
     {
@@ -393,10 +644,10 @@
         }
       },
       "closingOdds": {
-        "home": 1.89,
-        "draw": 3.49,
-        "away": 4.59,
-        "over25": 2.22,
+        "home": 1.9,
+        "draw": 3.47,
+        "away": 4.6,
+        "over25": 2.28,
         "under25": 1.81
       }
     },
@@ -461,7 +712,7 @@
       "closingOdds": {
         "home": 2.21,
         "draw": 3.55,
-        "away": 3.36,
+        "away": 3.37,
         "over25": 1.91,
         "under25": 1.98
       }
