@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-23T17:02:33.097643+00:00",
+  "updatedAt": "2026-12-24T17:03:21.431631+00:00",
   "summary": {
-    "totalTracked": 217,
-    "pending": 63,
+    "totalTracked": 218,
+    "pending": 64,
     "global": {
       "settled": 154,
       "brier1x2": 0.6297,
@@ -143,6 +143,72 @@
   },
   "records": [
     {
+      "id": "66cb0f1b125af7ca4659af3183762b24",
+      "league": "Premier League",
+      "date": "2026-12-27T19:00:00Z",
+      "homeTeam": "Crystal Palace",
+      "awayTeam": "Arsenal",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.1029,
+        "pDraw": 0.168,
+        "pAway": 0.7291,
+        "pOver25": 0.6877,
+        "pUnder25": 0.3123,
+        "pinnacleWeight": 0.3,
+        "lamH": 0.903,
+        "lamA": 2.729
+      },
+      "picks": [
+        {
+          "market": "away",
+          "prob": 0.7291,
+          "oddsTaken": 1.48,
+          "evPct": 7.9
+        },
+        {
+          "market": "over25",
+          "prob": 0.6877,
+          "oddsTaken": 1.66,
+          "evPct": 14.16
+        }
+      ],
+      "dcPred": {
+        "pHome": 0.15,
+        "pDraw": 0.2425,
+        "pAway": 0.6075,
+        "pOver25": 0.4985,
+        "lamH": 0.818,
+        "lamA": 1.85,
+        "k": 0.988,
+        "equiposOK": true
+      },
+      "openOdds": {
+        "pinnacle": {
+          "home": 7.48,
+          "draw": 5.03,
+          "away": 1.42,
+          "over25": 0,
+          "under25": 0
+        },
+        "mejorPrecio": {
+          "home": 8.2,
+          "draw": 5.2,
+          "away": 1.48,
+          "over25": 1.66,
+          "under25": 2.52
+        }
+      },
+      "closingOdds": {
+        "home": 7.48,
+        "draw": 5.03,
+        "away": 1.42,
+        "over25": 1.66,
+        "under25": 2.52
+      }
+    },
+    {
       "id": "5b74cd66d034e40568553b0e702b69f1",
       "league": "Premier League",
       "date": "2026-12-27T16:30:00Z",
@@ -195,11 +261,11 @@
         }
       },
       "closingOdds": {
-        "home": 2.11,
-        "draw": 3.9,
-        "away": 3.33,
-        "over25": 1.74,
-        "under25": 2.36
+        "home": 2.08,
+        "draw": 3.75,
+        "away": 3.53,
+        "over25": 1.71,
+        "under25": 2.42
       }
     },
     {
@@ -261,11 +327,11 @@
         }
       },
       "closingOdds": {
-        "home": 4.8,
-        "draw": 4.51,
-        "away": 1.65,
-        "over25": 1.52,
-        "under25": 2.58
+        "home": 4.73,
+        "draw": 4.44,
+        "away": 1.68,
+        "over25": 1.55,
+        "under25": 2.51
       }
     },
     {
@@ -333,11 +399,11 @@
         }
       },
       "closingOdds": {
-        "home": 3.81,
-        "draw": 4.17,
-        "away": 1.88,
-        "over25": 1.51,
-        "under25": 2.6
+        "home": 3.83,
+        "draw": 4.12,
+        "away": 1.89,
+        "over25": 1.55,
+        "under25": 2.51
       }
     },
     {
@@ -386,11 +452,11 @@
         }
       },
       "closingOdds": {
-        "home": 6.0,
-        "draw": 4.59,
-        "away": 1.54,
+        "home": 6.09,
+        "draw": 4.6,
+        "away": 1.53,
         "over25": 1.65,
-        "under25": 2.5
+        "under25": 2.52
       }
     },
     {
@@ -458,11 +524,11 @@
         }
       },
       "closingOdds": {
-        "home": 2.27,
-        "draw": 3.6,
-        "away": 3.2,
+        "home": 2.3,
+        "draw": 3.61,
+        "away": 3.14,
         "over25": 1.83,
-        "under25": 2.2
+        "under25": 2.15
       }
     },
     {
@@ -518,11 +584,11 @@
         }
       },
       "closingOdds": {
-        "home": 4.69,
-        "draw": 4.31,
-        "away": 1.7,
-        "over25": 1.68,
-        "under25": 2.46
+        "home": 4.7,
+        "draw": 4.33,
+        "away": 1.69,
+        "over25": 1.65,
+        "under25": 2.45
       }
     },
     {
@@ -585,9 +651,9 @@
       },
       "closingOdds": {
         "home": 4.19,
-        "draw": 3.75,
+        "draw": 3.73,
         "away": 1.9,
-        "over25": 1.89,
+        "over25": 1.84,
         "under25": 2.11
       }
     },
@@ -645,10 +711,10 @@
       },
       "closingOdds": {
         "home": 1.9,
-        "draw": 3.47,
-        "away": 4.6,
-        "over25": 2.28,
-        "under25": 1.81
+        "draw": 3.48,
+        "away": 4.54,
+        "over25": 2.23,
+        "under25": 1.76
       }
     },
     {
@@ -711,10 +777,10 @@
       },
       "closingOdds": {
         "home": 2.21,
-        "draw": 3.55,
-        "away": 3.37,
-        "over25": 1.91,
-        "under25": 1.98
+        "draw": 3.57,
+        "away": 3.35,
+        "over25": 1.89,
+        "under25": 2.0
       }
     },
     {
