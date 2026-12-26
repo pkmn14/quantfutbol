@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-25T17:05:24.040635+00:00",
+  "updatedAt": "2026-12-26T16:02:08.846343+00:00",
   "summary": {
-    "totalTracked": 218,
-    "pending": 64,
+    "totalTracked": 221,
+    "pending": 67,
     "global": {
       "settled": 154,
       "brier1x2": 0.6297,
@@ -143,6 +143,179 @@
   },
   "records": [
     {
+      "id": "bcbe960e6a5b39536305f784e72be6c9",
+      "league": "Premier League",
+      "date": "2026-12-29T20:15:00Z",
+      "homeTeam": "Everton",
+      "awayTeam": "Manchester City",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.1888,
+        "pDraw": 0.2243,
+        "pAway": 0.5869,
+        "pOver25": 0.6243,
+        "pUnder25": 0.3757,
+        "pinnacleWeight": 0.3,
+        "lamH": 1.123,
+        "lamA": 2.13
+      },
+      "picks": [
+        {
+          "market": "over25",
+          "prob": 0.6243,
+          "oddsTaken": 1.69,
+          "evPct": 5.5
+        }
+      ],
+      "dcPred": {
+        "pHome": 0.2168,
+        "pDraw": 0.2725,
+        "pAway": 0.5107,
+        "pOver25": 0.4789,
+        "lamH": 0.976,
+        "lamA": 1.613,
+        "k": 0.988,
+        "equiposOK": true
+      },
+      "openOdds": {
+        "pinnacle": {
+          "home": 4.71,
+          "draw": 4.14,
+          "away": 1.67,
+          "over25": 0,
+          "under25": 0
+        },
+        "mejorPrecio": {
+          "home": 5.08,
+          "draw": 4.37,
+          "away": 1.72,
+          "over25": 1.69,
+          "under25": 2.4
+        }
+      },
+      "closingOdds": {
+        "home": 4.71,
+        "draw": 4.14,
+        "away": 1.67,
+        "over25": 1.69,
+        "under25": 2.4
+      }
+    },
+    {
+      "id": "7b8e9fbe2e01f6d226912da50200056b",
+      "league": "Premier League",
+      "date": "2026-12-29T19:30:00Z",
+      "homeTeam": "Tottenham Hotspur",
+      "awayTeam": "Brighton and Hove Albion",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.2692,
+        "pDraw": 0.3289,
+        "pAway": 0.4019,
+        "pOver25": 0.3027,
+        "pUnder25": 0.6973,
+        "pinnacleWeight": 0.3,
+        "lamH": 0.718,
+        "lamA": 1.049
+      },
+      "picks": [
+        {
+          "market": "away",
+          "prob": 0.4019,
+          "oddsTaken": 2.7,
+          "evPct": 8.51
+        }
+      ],
+      "dcPred": {
+        "pHome": 0.3216,
+        "pDraw": 0.2809,
+        "pAway": 0.3975,
+        "pOver25": 0.5091,
+        "lamH": 1.273,
+        "lamA": 1.438,
+        "k": 0.988,
+        "equiposOK": true
+      },
+      "openOdds": {
+        "pinnacle": {
+          "home": 2.71,
+          "draw": 3.46,
+          "away": 2.57,
+          "over25": 0,
+          "under25": 0
+        },
+        "mejorPrecio": {
+          "home": 2.8,
+          "draw": 3.65,
+          "away": 2.7,
+          "over25": 1.83,
+          "under25": 2.16
+        }
+      },
+      "closingOdds": {
+        "home": 2.71,
+        "draw": 3.46,
+        "away": 2.57,
+        "over25": 1.83,
+        "under25": 2.16
+      }
+    },
+    {
+      "id": "11f8dde7b5944d106be79aee8c88f4db",
+      "league": "Premier League",
+      "date": "2026-12-29T19:30:00Z",
+      "homeTeam": "Hull City",
+      "awayTeam": "Leeds United",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.3173,
+        "pDraw": 0.3134,
+        "pAway": 0.3693,
+        "pOver25": 0.3425,
+        "pUnder25": 0.6575,
+        "pinnacleWeight": 0.3,
+        "lamH": 1.063,
+        "lamA": 0.929
+      },
+      "picks": [],
+      "dcPred": {
+        "pHome": 0.432,
+        "pDraw": 0.318,
+        "pAway": 0.25,
+        "pOver25": 0.3545,
+        "lamH": 1.237,
+        "lamA": 0.879,
+        "k": 0.988,
+        "equiposOK": true
+      },
+      "openOdds": {
+        "pinnacle": {
+          "home": 4.76,
+          "draw": 3.62,
+          "away": 1.77,
+          "over25": 0,
+          "under25": 0
+        },
+        "mejorPrecio": {
+          "home": 5.2,
+          "draw": 3.84,
+          "away": 1.84,
+          "over25": 2.14,
+          "under25": 1.84
+        }
+      },
+      "closingOdds": {
+        "home": 4.76,
+        "draw": 3.62,
+        "away": 1.77,
+        "over25": 2.14,
+        "under25": 1.84
+      }
+    },
+    {
       "id": "66cb0f1b125af7ca4659af3183762b24",
       "league": "Premier League",
       "date": "2026-12-27T19:00:00Z",
@@ -201,11 +374,11 @@
         }
       },
       "closingOdds": {
-        "home": 7.43,
-        "draw": 4.96,
-        "away": 1.43,
-        "over25": 1.66,
-        "under25": 2.5
+        "home": 7.92,
+        "draw": 5.12,
+        "away": 1.4,
+        "over25": 1.64,
+        "under25": 2.46
       }
     },
     {
@@ -261,9 +434,9 @@
         }
       },
       "closingOdds": {
-        "home": 2.05,
-        "draw": 3.8,
-        "away": 3.57,
+        "home": 2.14,
+        "draw": 3.72,
+        "away": 3.39,
         "over25": 1.66,
         "under25": 2.42
       }
@@ -327,11 +500,11 @@
         }
       },
       "closingOdds": {
-        "home": 4.74,
-        "draw": 4.4,
+        "home": 4.72,
+        "draw": 4.39,
         "away": 1.68,
         "over25": 1.55,
-        "under25": 2.51
+        "under25": 2.48
       }
     },
     {
@@ -399,11 +572,11 @@
         }
       },
       "closingOdds": {
-        "home": 3.84,
-        "draw": 4.15,
-        "away": 1.88,
-        "over25": 1.55,
-        "under25": 2.51
+        "home": 3.62,
+        "draw": 3.85,
+        "away": 2.04,
+        "over25": 1.5,
+        "under25": 2.55
       }
     },
     {
@@ -452,11 +625,11 @@
         }
       },
       "closingOdds": {
-        "home": 6.41,
-        "draw": 4.79,
-        "away": 1.49,
-        "over25": 1.61,
-        "under25": 2.59
+        "home": 6.05,
+        "draw": 4.83,
+        "away": 1.52,
+        "over25": 1.44,
+        "under25": 2.82
       }
     },
     {
