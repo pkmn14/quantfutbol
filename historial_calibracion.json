@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-27T16:48:36.662271+00:00",
+  "updatedAt": "2026-12-28T20:38:05.956889+00:00",
   "summary": {
-    "totalTracked": 228,
+    "totalTracked": 229,
     "pending": 67,
     "global": {
-      "settled": 161,
-      "brier1x2": 0.6288,
-      "brierOU25": 0.2301,
-      "simBets": 211,
+      "settled": 162,
+      "brier1x2": 0.6326,
+      "brierOU25": 0.2316,
+      "simBets": 213,
       "simWins": 83,
-      "simProfitU": -19.06,
-      "simRoiPct": -9.03,
-      "avgClvPct": 2.79,
+      "simProfitU": -21.06,
+      "simRoiPct": -9.89,
+      "avgClvPct": 2.8,
       "avgClvRealPct": 7.73,
       "nClvReal": 113,
       "avgClvPinPct": null,
@@ -75,14 +75,14 @@
         "nClvPin": 0
       },
       "Premier League": {
-        "settled": 45,
-        "brier1x2": 0.6246,
-        "brierOU25": 0.2493,
-        "simBets": 58,
+        "settled": 46,
+        "brier1x2": 0.6378,
+        "brierOU25": 0.2541,
+        "simBets": 60,
         "simWins": 24,
-        "simProfitU": 2.88,
-        "simRoiPct": 4.97,
-        "avgClvPct": 3.21,
+        "simProfitU": 0.88,
+        "simRoiPct": 1.47,
+        "avgClvPct": 3.25,
         "avgClvRealPct": 8.18,
         "nClvReal": 35,
         "avgClvPinPct": null,
@@ -108,40 +108,100 @@
         "n": 0
       },
       "capturaDiaria": {
-        "n": 9,
+        "n": 10,
         "brier1x2": {
-          "dixonColes": 0.6212,
-          "modeloAnterior": 0.5992,
-          "mercado": 0.6313
+          "dixonColes": 0.6556,
+          "modeloAnterior": 0.6628,
+          "mercado": 0.6835
         },
         "logLoss": {
-          "dixonColes": 1.0302,
-          "modeloAnterior": 0.9914,
-          "mercado": 1.0438
+          "dixonColes": 1.0689,
+          "modeloAnterior": 1.0706,
+          "mercado": 1.105
         },
-        "golesEsperadosDC": 2.87,
-        "golesReales": 2.33,
+        "golesEsperadosDC": 2.85,
+        "golesReales": 2.3,
         "pesoSugeridoDC": null,
-        "sesgoGolesPct": 23.2,
+        "sesgoGolesPct": 23.9,
         "difBrierDcMenosMercado": {
-          "media": -0.0101,
-          "errorEstandar": 0.0518
+          "media": -0.0279,
+          "errorEstandar": 0.0497
         },
         "overUnder25": {
-          "n": 9,
+          "n": 10,
           "logLoss": {
-            "dixonColes": 0.6769,
-            "modeloAnterior": 0.7481,
-            "mercado": 0.7112
+            "dixonColes": 0.6782,
+            "modeloAnterior": 0.7897,
+            "mercado": 0.7328
           },
-          "frecuenciaOverReal": 0.444,
-          "pOverDC": 0.541,
-          "pOverMercado": 0.583
+          "frecuenciaOverReal": 0.4,
+          "pOverDC": 0.537,
+          "pOverMercado": 0.586
         }
       }
     }
   },
   "records": [
+    {
+      "id": "13207f9928ae7f8b9c7649a7cd22d9db",
+      "league": "Premier League",
+      "date": "2027-01-01T20:00:00Z",
+      "homeTeam": "Leeds United",
+      "awayTeam": "Everton",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.6242,
+        "pDraw": 0.241,
+        "pAway": 0.1348,
+        "pOver25": 0.4435,
+        "pUnder25": 0.5565,
+        "pinnacleWeight": 0.3,
+        "lamH": 1.865,
+        "lamA": 0.576
+      },
+      "picks": [
+        {
+          "market": "under25",
+          "prob": 0.5565,
+          "oddsTaken": 1.87,
+          "evPct": 4.07
+        }
+      ],
+      "dcPred": {
+        "pHome": 0.4389,
+        "pDraw": 0.3144,
+        "pAway": 0.2468,
+        "pOver25": 0.3636,
+        "lamH": 1.265,
+        "lamA": 0.884,
+        "k": 0.988,
+        "equiposOK": true
+      },
+      "openOdds": {
+        "pinnacle": {
+          "home": 1.88,
+          "draw": 3.5,
+          "away": 4.3,
+          "over25": 0,
+          "under25": 0
+        },
+        "mejorPrecio": {
+          "home": 1.94,
+          "draw": 3.74,
+          "away": 4.6,
+          "over25": 2.22,
+          "under25": 1.87
+        }
+      },
+      "closingOdds": {
+        "home": 1.88,
+        "draw": 3.5,
+        "away": 4.3,
+        "over25": 2.22,
+        "under25": 1.87
+      }
+    },
     {
       "id": "3a22512dccf13c475e6592e80fc898e3",
       "league": "Premier League",
@@ -201,11 +261,11 @@
         }
       },
       "closingOdds": {
-        "home": 2.66,
-        "draw": 3.91,
-        "away": 2.41,
-        "over25": 1.43,
-        "under25": 2.86
+        "home": 2.6,
+        "draw": 3.94,
+        "away": 2.55,
+        "over25": 1.45,
+        "under25": 2.8
       }
     },
     {
@@ -261,9 +321,9 @@
         }
       },
       "closingOdds": {
-        "home": 4.96,
-        "draw": 4.53,
-        "away": 1.59,
+        "home": 5.09,
+        "draw": 4.61,
+        "away": 1.61,
         "over25": 1.56,
         "under25": 2.45
       }
@@ -321,11 +381,11 @@
         }
       },
       "closingOdds": {
-        "home": 6.35,
-        "draw": 4.47,
-        "away": 1.49,
-        "over25": 1.79,
-        "under25": 2.22
+        "home": 6.65,
+        "draw": 4.51,
+        "away": 1.51,
+        "over25": 1.84,
+        "under25": 2.21
       }
     },
     {
@@ -381,11 +441,11 @@
         }
       },
       "closingOdds": {
-        "home": 3.66,
-        "draw": 3.84,
-        "away": 1.93,
-        "over25": 1.72,
-        "under25": 2.34
+        "home": 3.48,
+        "draw": 3.81,
+        "away": 2.07,
+        "over25": 1.73,
+        "under25": 2.28
       }
     },
     {
@@ -441,9 +501,9 @@
         }
       },
       "closingOdds": {
-        "home": 3.86,
-        "draw": 4.1,
-        "away": 1.83,
+        "home": 4.24,
+        "draw": 4.27,
+        "away": 1.78,
         "over25": 1.64,
         "under25": 2.46
       }
@@ -501,11 +561,11 @@
         }
       },
       "closingOdds": {
-        "home": 1.67,
-        "draw": 4.15,
-        "away": 4.73,
-        "over25": 1.73,
-        "under25": 2.35
+        "home": 1.57,
+        "draw": 4.66,
+        "away": 5.46,
+        "over25": 1.71,
+        "under25": 2.38
       }
     },
     {
@@ -573,11 +633,11 @@
         }
       },
       "closingOdds": {
-        "home": 2.15,
-        "draw": 3.62,
-        "away": 3.27,
-        "over25": 1.8,
-        "under25": 2.05
+        "home": 2.16,
+        "draw": 3.63,
+        "away": 3.43,
+        "over25": 1.87,
+        "under25": 2.03
       }
     },
     {
@@ -633,11 +693,11 @@
         }
       },
       "closingOdds": {
-        "home": 4.82,
-        "draw": 4.2,
-        "away": 1.65,
-        "over25": 1.7,
-        "under25": 2.4
+        "home": 5.15,
+        "draw": 4.42,
+        "away": 1.63,
+        "over25": 1.65,
+        "under25": 2.56
       }
     },
     {
@@ -693,11 +753,11 @@
         }
       },
       "closingOdds": {
-        "home": 2.78,
-        "draw": 3.33,
-        "away": 2.59,
-        "over25": 1.84,
-        "under25": 2.2
+        "home": 2.96,
+        "draw": 3.42,
+        "away": 2.5,
+        "over25": 1.87,
+        "under25": 2.02
       }
     },
     {
@@ -746,11 +806,11 @@
         }
       },
       "closingOdds": {
-        "home": 4.75,
-        "draw": 3.61,
-        "away": 1.78,
-        "over25": 2.18,
-        "under25": 1.82
+        "home": 4.53,
+        "draw": 3.59,
+        "away": 1.88,
+        "over25": 2.13,
+        "under25": 1.84
       }
     },
     {
@@ -760,7 +820,7 @@
       "homeTeam": "Crystal Palace",
       "awayTeam": "Arsenal",
       "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
-      "status": "pending",
+      "status": "settled",
       "pred": {
         "pHome": 0.1029,
         "pDraw": 0.168,
@@ -776,13 +836,19 @@
           "market": "away",
           "prob": 0.7291,
           "oddsTaken": 1.48,
-          "evPct": 7.9
+          "evPct": 7.9,
+          "won": false,
+          "profitU": -1.0,
+          "clvPct": 6.47
         },
         {
           "market": "over25",
           "prob": 0.6877,
           "oddsTaken": 1.66,
-          "evPct": 14.16
+          "evPct": 14.16,
+          "won": false,
+          "profitU": -1.0,
+          "clvPct": 1.84
         }
       ],
       "dcPred": {
@@ -817,7 +883,13 @@
         "away": 1.39,
         "over25": 1.63,
         "under25": 2.49
-      }
+      },
+      "finalScore": "1-1",
+      "actualResult": "draw",
+      "actualOver25": false,
+      "brier1x2": 1.2344,
+      "brierOU25": 0.4729,
+      "settledAt": "2026-12-28T20:38:05.956889+00:00"
     },
     {
       "id": "5b74cd66d034e40568553b0e702b69f1",
