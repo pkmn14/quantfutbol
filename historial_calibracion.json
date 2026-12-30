@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-29T17:44:16.355173+00:00",
+  "updatedAt": "2026-12-30T21:01:40.866612+00:00",
   "summary": {
-    "totalTracked": 243,
-    "pending": 81,
+    "totalTracked": 257,
+    "pending": 92,
     "global": {
-      "settled": 162,
-      "brier1x2": 0.6326,
-      "brierOU25": 0.2316,
-      "simBets": 213,
+      "settled": 165,
+      "brier1x2": 0.6348,
+      "brierOU25": 0.2329,
+      "simBets": 215,
       "simWins": 83,
-      "simProfitU": -21.06,
-      "simRoiPct": -9.89,
-      "avgClvPct": 2.8,
+      "simProfitU": -23.06,
+      "simRoiPct": -10.73,
+      "avgClvPct": 2.84,
       "avgClvRealPct": 7.73,
       "nClvReal": 113,
       "avgClvPinPct": null,
@@ -75,14 +75,14 @@
         "nClvPin": 0
       },
       "Premier League": {
-        "settled": 46,
-        "brier1x2": 0.6378,
-        "brierOU25": 0.2541,
-        "simBets": 60,
+        "settled": 49,
+        "brier1x2": 0.645,
+        "brierOU25": 0.2572,
+        "simBets": 62,
         "simWins": 24,
-        "simProfitU": 0.88,
-        "simRoiPct": 1.47,
-        "avgClvPct": 3.25,
+        "simProfitU": -1.12,
+        "simRoiPct": -1.81,
+        "avgClvPct": 3.37,
         "avgClvRealPct": 8.18,
         "nClvReal": 35,
         "avgClvPinPct": null,
@@ -108,40 +108,896 @@
         "n": 0
       },
       "capturaDiaria": {
-        "n": 10,
+        "n": 13,
         "brier1x2": {
-          "dixonColes": 0.6556,
-          "modeloAnterior": 0.6628,
-          "mercado": 0.6835
+          "dixonColes": 0.694,
+          "modeloAnterior": 0.6839,
+          "mercado": 0.6866
         },
         "logLoss": {
-          "dixonColes": 1.0689,
-          "modeloAnterior": 1.0706,
-          "mercado": 1.105
+          "dixonColes": 1.1265,
+          "modeloAnterior": 1.1007,
+          "mercado": 1.1091
         },
-        "golesEsperadosDC": 2.85,
-        "golesReales": 2.3,
+        "golesEsperadosDC": 2.77,
+        "golesReales": 2.31,
         "pesoSugeridoDC": null,
-        "sesgoGolesPct": 23.9,
+        "sesgoGolesPct": 19.9,
         "difBrierDcMenosMercado": {
-          "media": -0.0279,
-          "errorEstandar": 0.0497
+          "media": 0.0074,
+          "errorEstandar": 0.0575
         },
         "overUnder25": {
-          "n": 10,
+          "n": 13,
           "logLoss": {
-            "dixonColes": 0.6782,
-            "modeloAnterior": 0.7897,
-            "mercado": 0.7328
+            "dixonColes": 0.7063,
+            "modeloAnterior": 0.7929,
+            "mercado": 0.7539
           },
-          "frecuenciaOverReal": 0.4,
-          "pOverDC": 0.537,
-          "pOverMercado": 0.586
+          "frecuenciaOverReal": 0.385,
+          "pOverDC": 0.516,
+          "pOverMercado": 0.576
         }
       }
     }
   },
   "records": [
+    {
+      "id": "6c6e37e9f543534624f7d133c221021f",
+      "league": "LaLiga",
+      "date": "2027-01-03T20:00:00Z",
+      "homeTeam": "Celta Vigo",
+      "awayTeam": "Deportivo La Coruña",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.3646,
+        "pDraw": 0.311,
+        "pAway": 0.3245,
+        "pOver25": 0.3759,
+        "pUnder25": 0.6241,
+        "pinnacleWeight": 0.3,
+        "lamH": 0.975,
+        "lamA": 1.092
+      },
+      "picks": [
+        {
+          "market": "draw",
+          "prob": 0.311,
+          "oddsTaken": 3.7,
+          "evPct": 15.05
+        },
+        {
+          "market": "under25",
+          "prob": 0.6241,
+          "oddsTaken": 1.87,
+          "evPct": 16.7
+        }
+      ],
+      "dcPred": {
+        "pHome": 0.4942,
+        "pDraw": 0.2698,
+        "pAway": 0.2359,
+        "pOver25": 0.5058,
+        "lamH": 1.633,
+        "lamA": 1.065,
+        "k": 1.051,
+        "equiposOK": true
+      },
+      "openOdds": {
+        "pinnacle": {
+          "home": 1.93,
+          "draw": 3.6,
+          "away": 4.26,
+          "over25": 2.13,
+          "under25": 1.79
+        },
+        "mejorPrecio": {
+          "home": 1.96,
+          "draw": 3.7,
+          "away": 4.5,
+          "over25": 2.13,
+          "under25": 1.87
+        }
+      },
+      "closingOdds": {
+        "home": 1.93,
+        "draw": 3.6,
+        "away": 4.26,
+        "over25": 2.13,
+        "under25": 1.79
+      }
+    },
+    {
+      "id": "b55726d50de69aed81b7f557d280e5fe",
+      "league": "Serie A",
+      "date": "2027-01-03T19:45:00Z",
+      "homeTeam": "Bologna",
+      "awayTeam": "Juventus",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.2962,
+        "pDraw": 0.2805,
+        "pAway": 0.4233,
+        "pOver25": 0.5034,
+        "pUnder25": 0.4966,
+        "pinnacleWeight": 0.3,
+        "lamH": 1.286,
+        "lamA": 1.447
+      },
+      "picks": [
+        {
+          "market": "over25",
+          "prob": 0.5034,
+          "oddsTaken": 2.25,
+          "evPct": 13.27
+        }
+      ],
+      "dcPred": {
+        "pHome": 0.3063,
+        "pDraw": 0.2799,
+        "pAway": 0.4138,
+        "pOver25": 0.5087,
+        "lamH": 1.238,
+        "lamA": 1.472,
+        "k": 1.109,
+        "equiposOK": true
+      },
+      "openOdds": {
+        "pinnacle": {
+          "home": 4.16,
+          "draw": 3.43,
+          "away": 2.0,
+          "over25": 0,
+          "under25": 0
+        },
+        "mejorPrecio": {
+          "home": 4.2,
+          "draw": 3.48,
+          "away": 2.09,
+          "over25": 2.25,
+          "under25": 1.77
+        }
+      },
+      "closingOdds": {
+        "home": 4.16,
+        "draw": 3.43,
+        "away": 2.0,
+        "over25": 2.25,
+        "under25": 1.77
+      }
+    },
+    {
+      "id": "b5903f892ee330960d3215c42390d6af",
+      "league": "LaLiga",
+      "date": "2027-01-03T17:30:00Z",
+      "homeTeam": "Real Racing Club de Santander",
+      "awayTeam": "Athletic Bilbao",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.1781,
+        "pDraw": 0.1938,
+        "pAway": 0.6281,
+        "pOver25": 0.7252,
+        "pUnder25": 0.2748,
+        "pinnacleWeight": 0.3,
+        "lamH": 1.242,
+        "lamA": 2.595
+      },
+      "picks": [
+        {
+          "market": "away",
+          "prob": 0.6281,
+          "oddsTaken": 1.81,
+          "evPct": 13.69
+        },
+        {
+          "market": "over25",
+          "prob": 0.7252,
+          "oddsTaken": 1.45,
+          "evPct": 5.15
+        }
+      ],
+      "dcPred": {
+        "pHome": 0.2943,
+        "pDraw": 0.2402,
+        "pAway": 0.4656,
+        "pOver25": 0.6626,
+        "lamH": 1.498,
+        "lamA": 1.914,
+        "k": 1.051,
+        "equiposOK": true
+      },
+      "openOdds": {
+        "pinnacle": {
+          "home": 4.24,
+          "draw": 4.54,
+          "away": 1.73,
+          "over25": 0,
+          "under25": 0
+        },
+        "mejorPrecio": {
+          "home": 4.6,
+          "draw": 4.54,
+          "away": 1.81,
+          "over25": 1.45,
+          "under25": 2.79
+        }
+      },
+      "closingOdds": {
+        "home": 4.24,
+        "draw": 4.54,
+        "away": 1.73,
+        "over25": 1.45,
+        "under25": 2.79
+      }
+    },
+    {
+      "id": "b8be5d6fc3274b3e4ab7f0d8b405a186",
+      "league": "LaLiga",
+      "date": "2027-01-03T17:30:00Z",
+      "homeTeam": "Málaga",
+      "awayTeam": "Elche CF",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.2511,
+        "pDraw": 0.2472,
+        "pAway": 0.5017,
+        "pOver25": 0.5791,
+        "pUnder25": 0.4209,
+        "pinnacleWeight": 0.3,
+        "lamH": 1.092,
+        "lamA": 1.943
+      },
+      "picks": [
+        {
+          "market": "over25",
+          "prob": 0.5791,
+          "oddsTaken": 1.81,
+          "evPct": 4.83
+        }
+      ],
+      "dcPred": {
+        "pHome": 0.2409,
+        "pDraw": 0.2507,
+        "pAway": 0.5083,
+        "pOver25": 0.5833,
+        "lamH": 1.205,
+        "lamA": 1.824,
+        "k": 1.051,
+        "equiposOK": true
+      },
+      "openOdds": {
+        "pinnacle": {
+          "home": 2.61,
+          "draw": 3.65,
+          "away": 2.68,
+          "over25": 0,
+          "under25": 0
+        },
+        "mejorPrecio": {
+          "home": 2.66,
+          "draw": 3.67,
+          "away": 2.85,
+          "over25": 1.81,
+          "under25": 2.2
+        }
+      },
+      "closingOdds": {
+        "home": 2.61,
+        "draw": 3.65,
+        "away": 2.68,
+        "over25": 1.81,
+        "under25": 2.2
+      }
+    },
+    {
+      "id": "a4b6f876d00cf267fe28f4bca33b3f4e",
+      "league": "Serie A",
+      "date": "2027-01-03T17:00:00Z",
+      "homeTeam": "Parma",
+      "awayTeam": "Napoli",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.158,
+        "pDraw": 0.2487,
+        "pAway": 0.5933,
+        "pOver25": 0.4492,
+        "pUnder25": 0.5508,
+        "pinnacleWeight": 0.3,
+        "lamH": 0.789,
+        "lamA": 1.595
+      },
+      "picks": [],
+      "dcPred": {
+        "pHome": 0.1719,
+        "pDraw": 0.2787,
+        "pAway": 0.5494,
+        "pOver25": 0.4081,
+        "lamH": 0.764,
+        "lamA": 1.552,
+        "k": 1.109,
+        "equiposOK": true
+      },
+      "openOdds": {
+        "pinnacle": {
+          "home": 7.8,
+          "draw": 5.05,
+          "away": 1.41,
+          "over25": 0,
+          "under25": 0
+        },
+        "mejorPrecio": {
+          "home": 8.5,
+          "draw": 5.1,
+          "away": 1.44,
+          "over25": 1.7,
+          "under25": 2.35
+        }
+      },
+      "closingOdds": {
+        "home": 7.8,
+        "draw": 5.05,
+        "away": 1.41,
+        "over25": 1.7,
+        "under25": 2.35
+      }
+    },
+    {
+      "id": "71ae98755d91051c7f0644ef3f811520",
+      "league": "Premier League",
+      "date": "2027-01-03T16:30:00Z",
+      "homeTeam": "Manchester City",
+      "awayTeam": "Tottenham Hotspur",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.4979,
+        "pDraw": 0.2616,
+        "pAway": 0.2404,
+        "pOver25": 0.5044,
+        "pUnder25": 0.4956,
+        "pinnacleWeight": 0.3,
+        "lamH": 1.545,
+        "lamA": 1.08
+      },
+      "picks": [
+        {
+          "market": "draw",
+          "prob": 0.2616,
+          "oddsTaken": 4.5,
+          "evPct": 17.73
+        },
+        {
+          "market": "away",
+          "prob": 0.2404,
+          "oddsTaken": 4.9,
+          "evPct": 17.82
+        }
+      ],
+      "dcPred": {
+        "pHome": 0.6452,
+        "pDraw": 0.211,
+        "pAway": 0.1438,
+        "pOver25": 0.608,
+        "lamH": 2.188,
+        "lamA": 0.955,
+        "k": 0.988,
+        "equiposOK": true
+      },
+      "openOdds": {
+        "pinnacle": {
+          "home": 1.68,
+          "draw": 4.28,
+          "away": 4.53,
+          "over25": 0,
+          "under25": 0
+        },
+        "mejorPrecio": {
+          "home": 1.73,
+          "draw": 4.5,
+          "away": 4.9,
+          "over25": 1.66,
+          "under25": 2.48
+        }
+      },
+      "closingOdds": {
+        "home": 1.68,
+        "draw": 4.28,
+        "away": 4.53,
+        "over25": 1.66,
+        "under25": 2.48
+      }
+    },
+    {
+      "id": "fc024ad509a94c943ee4a8f95afbd47a",
+      "league": "LaLiga",
+      "date": "2027-01-03T15:15:00Z",
+      "homeTeam": "Real Madrid",
+      "awayTeam": "Getafe",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.8872,
+        "pDraw": 0.0881,
+        "pAway": 0.0247,
+        "pOver25": 0.6393,
+        "pUnder25": 0.3607,
+        "pinnacleWeight": 0.3,
+        "lamH": 2.894,
+        "lamA": 0.324
+      },
+      "picks": [],
+      "dcPred": {
+        "pHome": 0.7528,
+        "pDraw": 0.1809,
+        "pAway": 0.0663,
+        "pOver25": 0.5139,
+        "lamH": 2.205,
+        "lamA": 0.526,
+        "k": 1.051,
+        "equiposOK": true
+      },
+      "openOdds": {
+        "pinnacle": {
+          "home": 1.09,
+          "draw": 13.46,
+          "away": 26.33,
+          "over25": 0,
+          "under25": 0
+        },
+        "mejorPrecio": {
+          "home": 1.12,
+          "draw": 14.5,
+          "away": 30.0,
+          "over25": 1.31,
+          "under25": 3.51
+        }
+      },
+      "closingOdds": {
+        "home": 1.09,
+        "draw": 13.46,
+        "away": 26.33,
+        "over25": 1.31,
+        "under25": 3.51
+      }
+    },
+    {
+      "id": "6776264263d5e568f589adf3611aea7b",
+      "league": "Premier League",
+      "date": "2027-01-03T14:00:00Z",
+      "homeTeam": "Chelsea",
+      "awayTeam": "Newcastle United",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.3424,
+        "pDraw": 0.2408,
+        "pAway": 0.4168,
+        "pOver25": 0.6331,
+        "pUnder25": 0.3669,
+        "pinnacleWeight": 0.3,
+        "lamH": 1.386,
+        "lamA": 1.902
+      },
+      "picks": [
+        {
+          "market": "over25",
+          "prob": 0.6331,
+          "oddsTaken": 1.63,
+          "evPct": 3.2
+        }
+      ],
+      "dcPred": {
+        "pHome": 0.4561,
+        "pDraw": 0.2452,
+        "pAway": 0.2987,
+        "pOver25": 0.6441,
+        "lamH": 1.847,
+        "lamA": 1.471,
+        "k": 0.988,
+        "equiposOK": true
+      },
+      "openOdds": {
+        "pinnacle": {
+          "home": 1.87,
+          "draw": 4.03,
+          "away": 3.75,
+          "over25": 0,
+          "under25": 0
+        },
+        "mejorPrecio": {
+          "home": 1.93,
+          "draw": 4.1,
+          "away": 4.0,
+          "over25": 1.63,
+          "under25": 2.49
+        }
+      },
+      "closingOdds": {
+        "home": 1.87,
+        "draw": 4.03,
+        "away": 3.75,
+        "over25": 1.63,
+        "under25": 2.49
+      }
+    },
+    {
+      "id": "59cacc326bd8d731bcd2319bd9a58cd2",
+      "league": "Serie A",
+      "date": "2027-01-03T14:00:00Z",
+      "homeTeam": "Udinese",
+      "awayTeam": "Atalanta BC",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.1937,
+        "pDraw": 0.2165,
+        "pAway": 0.5898,
+        "pOver25": 0.6705,
+        "pUnder25": 0.3295,
+        "pinnacleWeight": 0.3,
+        "lamH": 1.138,
+        "lamA": 2.402
+      },
+      "picks": [
+        {
+          "market": "over25",
+          "prob": 0.6705,
+          "oddsTaken": 1.7,
+          "evPct": 13.98
+        }
+      ],
+      "dcPred": {
+        "pHome": 0.2272,
+        "pDraw": 0.2378,
+        "pAway": 0.535,
+        "pOver25": 0.6215,
+        "lamH": 1.236,
+        "lamA": 1.971,
+        "k": 1.109,
+        "equiposOK": true
+      },
+      "openOdds": {
+        "pinnacle": {
+          "home": 3.47,
+          "draw": 3.73,
+          "away": 2.1,
+          "over25": 0,
+          "under25": 0
+        },
+        "mejorPrecio": {
+          "home": 3.55,
+          "draw": 3.9,
+          "away": 2.16,
+          "over25": 1.7,
+          "under25": 2.35
+        }
+      },
+      "closingOdds": {
+        "home": 3.47,
+        "draw": 3.73,
+        "away": 2.1,
+        "over25": 1.7,
+        "under25": 2.35
+      }
+    },
+    {
+      "id": "e38c9cf0c412a729c225fa2b844f4ee4",
+      "league": "Serie A",
+      "date": "2027-01-03T14:00:00Z",
+      "homeTeam": "Como",
+      "awayTeam": "Lecce",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.7864,
+        "pDraw": 0.1502,
+        "pAway": 0.0634,
+        "pOver25": 0.5773,
+        "pUnder25": 0.4227,
+        "pinnacleWeight": 0.3,
+        "lamH": 2.455,
+        "lamA": 0.498
+      },
+      "picks": [
+        {
+          "market": "under25",
+          "prob": 0.4227,
+          "oddsTaken": 2.65,
+          "evPct": 12.02
+        }
+      ],
+      "dcPred": {
+        "pHome": 0.6908,
+        "pDraw": 0.2102,
+        "pAway": 0.0989,
+        "pOver25": 0.5063,
+        "lamH": 2.045,
+        "lamA": 0.655,
+        "k": 1.109,
+        "equiposOK": true
+      },
+      "openOdds": {
+        "pinnacle": {
+          "home": 1.27,
+          "draw": 6.5,
+          "away": 10.24,
+          "over25": 0,
+          "under25": 0
+        },
+        "mejorPrecio": {
+          "home": 1.29,
+          "draw": 6.7,
+          "away": 11.9,
+          "over25": 1.49,
+          "under25": 2.65
+        }
+      },
+      "closingOdds": {
+        "home": 1.27,
+        "draw": 6.5,
+        "away": 10.24,
+        "over25": 1.49,
+        "under25": 2.65
+      }
+    },
+    {
+      "id": "53155e04237a95a51fdf43b877839d10",
+      "league": "LaLiga",
+      "date": "2027-01-03T13:00:00Z",
+      "homeTeam": "Villarreal",
+      "awayTeam": "Sevilla",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.4239,
+        "pDraw": 0.2755,
+        "pAway": 0.3006,
+        "pOver25": 0.4953,
+        "pUnder25": 0.5047,
+        "pinnacleWeight": 0.3,
+        "lamH": 1.364,
+        "lamA": 1.224
+      },
+      "picks": [
+        {
+          "market": "draw",
+          "prob": 0.2755,
+          "oddsTaken": 4.0,
+          "evPct": 10.18
+        },
+        {
+          "market": "away",
+          "prob": 0.3006,
+          "oddsTaken": 3.95,
+          "evPct": 18.74
+        }
+      ],
+      "dcPred": {
+        "pHome": 0.6049,
+        "pDraw": 0.2131,
+        "pAway": 0.182,
+        "pOver25": 0.6654,
+        "lamH": 2.245,
+        "lamA": 1.182,
+        "k": 1.051,
+        "equiposOK": true
+      },
+      "openOdds": {
+        "pinnacle": {
+          "home": 1.91,
+          "draw": 3.97,
+          "away": 3.89,
+          "over25": 0,
+          "under25": 0
+        },
+        "mejorPrecio": {
+          "home": 1.99,
+          "draw": 4.0,
+          "away": 3.95,
+          "over25": 1.68,
+          "under25": 2.42
+        }
+      },
+      "closingOdds": {
+        "home": 1.91,
+        "draw": 3.97,
+        "away": 3.89,
+        "over25": 1.68,
+        "under25": 2.42
+      }
+    },
+    {
+      "id": "4a44ba4af189b53114dec27d2732e98e",
+      "league": "Serie A",
+      "date": "2027-01-03T11:30:00Z",
+      "homeTeam": "Inter Milan",
+      "awayTeam": "Sassuolo",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.8063,
+        "pDraw": 0.1183,
+        "pAway": 0.0755,
+        "pOver25": 0.8046,
+        "pUnder25": 0.1954,
+        "pinnacleWeight": 0.3,
+        "lamH": 3.433,
+        "lamA": 1.009
+      },
+      "picks": [
+        {
+          "market": "over25",
+          "prob": 0.8046,
+          "oddsTaken": 1.32,
+          "evPct": 6.2
+        }
+      ],
+      "dcPred": {
+        "pHome": 0.7868,
+        "pDraw": 0.1272,
+        "pAway": 0.0859,
+        "pOver25": 0.8204,
+        "lamH": 3.322,
+        "lamA": 1.128,
+        "k": 1.109,
+        "equiposOK": true
+      },
+      "openOdds": {
+        "pinnacle": {
+          "home": 1.24,
+          "draw": 7.4,
+          "away": 10.06,
+          "over25": 0,
+          "under25": 0
+        },
+        "mejorPrecio": {
+          "home": 1.26,
+          "draw": 8.0,
+          "away": 12.0,
+          "over25": 1.32,
+          "under25": 3.42
+        }
+      },
+      "closingOdds": {
+        "home": 1.24,
+        "draw": 7.4,
+        "away": 10.06,
+        "over25": 1.32,
+        "under25": 3.42
+      }
+    },
+    {
+      "id": "4702c08839779282168d2aa43c5574e3",
+      "league": "LaLiga",
+      "date": "2027-01-02T20:00:00Z",
+      "homeTeam": "Espanyol",
+      "awayTeam": "Barcelona",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.044,
+        "pDraw": 0.1079,
+        "pAway": 0.8481,
+        "pOver25": 0.7174,
+        "pUnder25": 0.2826,
+        "pinnacleWeight": 0.3,
+        "lamH": 0.581,
+        "lamA": 3.104
+      },
+      "picks": [
+        {
+          "market": "draw",
+          "prob": 0.1079,
+          "oddsTaken": 9.6,
+          "evPct": 3.56
+        },
+        {
+          "market": "under25",
+          "prob": 0.2826,
+          "oddsTaken": 3.82,
+          "evPct": 7.95
+        }
+      ],
+      "dcPred": {
+        "pHome": 0.1327,
+        "pDraw": 0.1898,
+        "pAway": 0.6775,
+        "pOver25": 0.6723,
+        "lamH": 1.023,
+        "lamA": 2.441,
+        "k": 1.051,
+        "equiposOK": true
+      },
+      "openOdds": {
+        "pinnacle": {
+          "home": 15.84,
+          "draw": 8.34,
+          "away": 1.17,
+          "over25": 0,
+          "under25": 0
+        },
+        "mejorPrecio": {
+          "home": 17.0,
+          "draw": 9.6,
+          "away": 1.2,
+          "over25": 1.27,
+          "under25": 3.82
+        }
+      },
+      "closingOdds": {
+        "home": 15.84,
+        "draw": 8.34,
+        "away": 1.17,
+        "over25": 1.27,
+        "under25": 3.82
+      }
+    },
+    {
+      "id": "c56867f3f674ea9250a42bfb53903091",
+      "league": "Serie A",
+      "date": "2027-01-02T19:45:00Z",
+      "homeTeam": "Monza",
+      "awayTeam": "AC Milan",
+      "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
+      "status": "pending",
+      "pred": {
+        "pHome": 0.2084,
+        "pDraw": 0.2515,
+        "pAway": 0.5401,
+        "pOver25": 0.5474,
+        "pUnder25": 0.4526,
+        "pinnacleWeight": 0.3,
+        "lamH": 1.071,
+        "lamA": 1.81
+      },
+      "picks": [
+        {
+          "market": "home",
+          "prob": 0.2084,
+          "oddsTaken": 5.1,
+          "evPct": 6.3
+        }
+      ],
+      "dcPred": {
+        "pHome": 0.1754,
+        "pDraw": 0.2118,
+        "pAway": 0.6128,
+        "pOver25": 0.6608,
+        "lamH": 1.152,
+        "lamA": 2.251,
+        "k": 1.109,
+        "equiposOK": true
+      },
+      "openOdds": {
+        "pinnacle": {
+          "home": 4.84,
+          "draw": 3.87,
+          "away": 1.76,
+          "over25": 0,
+          "under25": 0
+        },
+        "mejorPrecio": {
+          "home": 5.1,
+          "draw": 4.0,
+          "away": 1.78,
+          "over25": 1.86,
+          "under25": 2.14
+        }
+      },
+      "closingOdds": {
+        "home": 4.84,
+        "draw": 3.87,
+        "away": 1.76,
+        "over25": 1.86,
+        "under25": 2.14
+      }
+    },
     {
       "id": "abc1f8407d11fdad443f46c5e26ae3ed",
       "league": "Premier League",
@@ -195,11 +1051,11 @@
         }
       },
       "closingOdds": {
-        "home": 2.21,
-        "draw": 3.75,
-        "away": 3.04,
-        "over25": 1.68,
-        "under25": 2.44
+        "home": 2.31,
+        "draw": 3.71,
+        "away": 2.9,
+        "over25": 1.7,
+        "under25": 2.38
       }
     },
     {
@@ -261,9 +1117,9 @@
         }
       },
       "closingOdds": {
-        "home": 1.63,
-        "draw": 4.42,
-        "away": 5.13,
+        "home": 1.66,
+        "draw": 4.33,
+        "away": 4.99,
         "over25": 1.7,
         "under25": 2.4
       }
@@ -321,9 +1177,9 @@
         }
       },
       "closingOdds": {
-        "home": 1.47,
-        "draw": 5.61,
-        "away": 5.74,
+        "home": 1.46,
+        "draw": 5.64,
+        "away": 5.77,
         "over25": 1.21,
         "under25": 4.48
       }
@@ -381,11 +1237,11 @@
         }
       },
       "closingOdds": {
-        "home": 2.58,
-        "draw": 3.37,
-        "away": 2.89,
-        "over25": 2.0,
-        "under25": 1.88
+        "home": 2.69,
+        "draw": 3.34,
+        "away": 2.78,
+        "over25": 2.04,
+        "under25": 1.85
       }
     },
     {
@@ -435,8 +1291,8 @@
       },
       "closingOdds": {
         "home": 1.19,
-        "draw": 7.25,
-        "away": 12.32,
+        "draw": 7.27,
+        "away": 12.35,
         "over25": 1.44,
         "under25": 2.83
       }
@@ -501,10 +1357,10 @@
       },
       "closingOdds": {
         "home": 1.65,
-        "draw": 4.28,
-        "away": 4.75,
-        "over25": 1.62,
-        "under25": 2.54
+        "draw": 4.27,
+        "away": 4.74,
+        "over25": 1.66,
+        "under25": 2.46
       }
     },
     {
@@ -561,8 +1417,8 @@
       },
       "closingOdds": {
         "home": 1.25,
-        "draw": 6.56,
-        "away": 9.51,
+        "draw": 6.58,
+        "away": 9.54,
         "over25": 1.34,
         "under25": 3.32
       }
@@ -686,10 +1542,10 @@
         }
       },
       "closingOdds": {
-        "home": 2.12,
-        "draw": 3.24,
-        "away": 3.73,
-        "over25": 2.36,
+        "home": 2.02,
+        "draw": 3.31,
+        "away": 3.97,
+        "over25": 2.32,
         "under25": 1.74
       }
     },
@@ -739,11 +1595,11 @@
         }
       },
       "closingOdds": {
-        "home": 3.44,
-        "draw": 3.92,
-        "away": 2.06,
+        "home": 3.48,
+        "draw": 3.97,
+        "away": 2.03,
         "over25": 1.69,
-        "under25": 2.44
+        "under25": 2.37
       }
     },
     {
@@ -805,9 +1661,9 @@
         }
       },
       "closingOdds": {
-        "home": 2.29,
+        "home": 2.32,
         "draw": 3.28,
-        "away": 3.45,
+        "away": 3.39,
         "over25": 2.06,
         "under25": 1.84
       }
@@ -858,11 +1714,11 @@
         }
       },
       "closingOdds": {
-        "home": 4.76,
-        "draw": 4.03,
-        "away": 1.74,
+        "home": 4.96,
+        "draw": 4.09,
+        "away": 1.7,
         "over25": 1.78,
-        "under25": 2.23
+        "under25": 2.21
       }
     },
     {
@@ -918,11 +1774,11 @@
         }
       },
       "closingOdds": {
-        "home": 1.69,
-        "draw": 4.22,
-        "away": 4.49,
-        "over25": 1.63,
-        "under25": 2.6
+        "home": 1.75,
+        "draw": 4.15,
+        "away": 4.22,
+        "over25": 1.54,
+        "under25": 2.52
       }
     },
     {
@@ -978,9 +1834,9 @@
         }
       },
       "closingOdds": {
-        "home": 2.79,
-        "draw": 3.03,
-        "away": 2.93,
+        "home": 2.77,
+        "draw": 3.02,
+        "away": 2.96,
         "over25": 2.62,
         "under25": 1.6
       }
@@ -1038,11 +1894,11 @@
         }
       },
       "closingOdds": {
-        "home": 1.88,
-        "draw": 3.5,
-        "away": 4.3,
-        "over25": 2.22,
-        "under25": 1.87
+        "home": 1.79,
+        "draw": 3.69,
+        "away": 4.53,
+        "over25": 2.12,
+        "under25": 1.84
       }
     },
     {
@@ -1490,7 +2346,7 @@
       "homeTeam": "Everton",
       "awayTeam": "Manchester City",
       "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
-      "status": "pending",
+      "status": "settled",
       "pred": {
         "pHome": 0.1888,
         "pDraw": 0.2243,
@@ -1506,7 +2362,10 @@
           "market": "over25",
           "prob": 0.6243,
           "oddsTaken": 1.69,
-          "evPct": 5.5
+          "evPct": 5.5,
+          "won": false,
+          "profitU": -1.0,
+          "clvPct": 2.42
         }
       ],
       "dcPred": {
@@ -1541,7 +2400,13 @@
         "away": 1.62,
         "over25": 1.65,
         "under25": 2.52
-      }
+      },
+      "finalScore": "0-0",
+      "actualResult": "draw",
+      "actualOver25": false,
+      "brier1x2": 0.9818,
+      "brierOU25": 0.3898,
+      "settledAt": "2026-12-30T21:01:40.866612+00:00"
     },
     {
       "id": "7b8e9fbe2e01f6d226912da50200056b",
@@ -1550,7 +2415,7 @@
       "homeTeam": "Tottenham Hotspur",
       "awayTeam": "Brighton and Hove Albion",
       "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
-      "status": "pending",
+      "status": "settled",
       "pred": {
         "pHome": 0.2692,
         "pDraw": 0.3289,
@@ -1566,7 +2431,10 @@
           "market": "away",
           "prob": 0.4019,
           "oddsTaken": 2.7,
-          "evPct": 8.51
+          "evPct": 8.51,
+          "won": false,
+          "profitU": -1.0,
+          "clvPct": 11.57
         }
       ],
       "dcPred": {
@@ -1601,7 +2469,13 @@
         "away": 2.42,
         "over25": 1.81,
         "under25": 2.25
-      }
+      },
+      "finalScore": "1-1",
+      "actualResult": "draw",
+      "actualOver25": false,
+      "brier1x2": 0.6844,
+      "brierOU25": 0.0916,
+      "settledAt": "2026-12-30T21:01:40.866612+00:00"
     },
     {
       "id": "11f8dde7b5944d106be79aee8c88f4db",
@@ -1610,7 +2484,7 @@
       "homeTeam": "Hull City",
       "awayTeam": "Leeds United",
       "dataSource": "Football-Data (SoS) / Football-Data (SoS)",
-      "status": "pending",
+      "status": "settled",
       "pred": {
         "pHome": 0.3173,
         "pDraw": 0.3134,
@@ -1654,7 +2528,13 @@
         "away": 1.84,
         "over25": 2.04,
         "under25": 1.87
-      }
+      },
+      "finalScore": "0-5",
+      "actualResult": "away",
+      "actualOver25": true,
+      "brier1x2": 0.5967,
+      "brierOU25": 0.4323,
+      "settledAt": "2026-12-30T21:01:40.866612+00:00"
     },
     {
       "id": "66cb0f1b125af7ca4659af3183762b24",
